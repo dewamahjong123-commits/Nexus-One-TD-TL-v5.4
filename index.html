@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus One TD/TL V5.5 Final</title>
+  <style>
+    :root {
+      --bg: #060a14;
+      --surface: rgba(15, 23, 42, 0.92);
+      --surface-2: rgba(7, 13, 27, 0.96);
+      --border: rgba(56, 189, 248, 0.24);
+      --border-strong: rgba(56, 189, 248, 0.54);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --neon: #22d3ee;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --warn: #f59e0b;
+      --violet: #a855f7;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% -5%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(168, 85, 247, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08), transparent 48%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 14px;
+      padding-bottom: 72px;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+
+    .container { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; width: 100%; }
+
+    header {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(9, 17, 36, 0.92));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(125, 211, 252, 0.18);
+    }
+
+    .brand-kicker { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); font-weight: 800; margin-bottom: 2px; }
+    header h1 { font-size: 1.38rem; letter-spacing: -0.02em; }
+    header p { font-size: 0.83rem; color: var(--muted); }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+
+    .hud-nav { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .tab-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 720px) { .tab-strip { grid-template-columns: 1fr; } }
+
+    .tab-btn {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.32), rgba(56, 189, 248, 0.16));
+      color: #e0f2fe; border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .hud-telemetry { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.78rem; }
+    .hud-chip { background: var(--surface-2); border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 8px; padding: 4px 10px; color: #cbd5e1; }
+    .hud-chip strong { color: #7dd3fc; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); min-width: 0; }
+    .page-view { display: none !important; }
+    .page-view.active { display: flex !important; flex-direction: column; gap: 14px; }
+
+    .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-title { font-size: 1.04rem; font-weight: 800; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 920px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 840px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); } }
+
+    label.field-label { display: block; font-size: 0.79rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    input[type="text"], textarea, select {
+      width: 100%; max-width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 9px; padding: 9px 12px; font-size: 0.9rem; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16); }
+    textarea[readonly] { background: rgba(4, 9, 20, 0.92); border-color: rgba(56, 189, 248, 0.34); color: #e2e8f0; }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    textarea { resize: vertical; min-height: 88px; }
+    textarea.out-area { min-height: 152px; font-size: 0.82rem; line-height: 1.45; }
+    textarea.out-area-lg { min-height: 146px; font-size: 0.82rem; }
+    textarea.preview-wrap {
+      min-height: 76px; max-height: 150px; font-size: 0.82rem; line-height: 1.45;
+      white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+    .market-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; background: var(--surface-2); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 11px; padding: 10px 12px; }
+    .market-select-wrap { min-width: 170px; flex: 1 1 170px; }
+
+    .status-pill { font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .status-pill.editing { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+
+    .check-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 8px; padding: 8px 12px; font-size: 0.84rem; cursor: pointer; user-select: none; max-width: 100%; }
+
+    button.btn { border: none; border-radius: 9px; padding: 9px 14px; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
+    button.btn:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #052e16; }
+    .btn-accent:hover { background: var(--accent-hover); color: #fff; }
+    .btn-violet { background: var(--violet); color: #fff; }
+    .btn-violet:hover { background: #9333ea; }
+    .btn-warn { background: var(--warn); color: #451a03; }
+    .btn-warn:hover { background: #d97706; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid rgba(148, 163, 184, 0.34); }
+    .btn-ghost:hover { border-color: var(--cyan); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
+
+    .group-copy-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn-group-copy {
+      background: rgba(34, 211, 238, 0.12); color: #a5f3fc; border: 1px solid rgba(34, 211, 238, 0.42);
+      border-radius: 7px; padding: 5px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-group-copy:hover { background: rgba(34, 211, 238, 0.24); border-color: var(--neon); color: #ecfeff; }
+    .btn-group-copy.one-x { background: rgba(148, 163, 184, 0.14); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.4); }
+
+    .sub-card { background: var(--surface-2); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 11px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .sub-card.warn { background: rgba(245, 158, 11, 0.07); border-color: rgba(245, 158, 11, 0.38); }
+    .sub-card.filter { background: rgba(168, 85, 247, 0.09); border: 1px dashed rgba(168, 85, 247, 0.52); }
+    .sub-card.addon { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.25); }
+    .sub-card.shoot { background: rgba(16, 185, 129, 0.07); border: 1px solid rgba(16, 185, 129, 0.42); }
+
+    .db-split-box { background: rgba(6, 10, 20, 0.65); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .db-split-box.vault { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.05); }
+
+    .ai-strong-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(34, 211, 238, 0.16));
+      border: 1px solid rgba(110, 231, 183, 0.85);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.24), inset 0 0 10px rgba(34, 211, 238, 0.14);
+      border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .ai-strong-title { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #a7f3d0; }
+    .ai-strong-val { font-size: 1.05rem; font-weight: 900; color: #ecfdf5; overflow-wrap: anywhere; }
+
+    .ai-off-box {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+      border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .ai-off-title { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #cbd5e1; }
+    .ai-off-val { font-size: 0.96rem; font-weight: 700; color: #94a3b8; overflow-wrap: anywhere; }
+
+    .collapsible-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .collapsible-body.collapsed { display: none !important; }
+
+    .ref-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.83rem; }
+    .ref-pill { background: var(--surface-2); border: 1px solid rgba(148, 163, 184, 0.26); border-radius: 8px; padding: 6px 10px; color: #cbd5e1; }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .preset-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      padding: 9px 10px; border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.34);
+      background: var(--surface-2); color: var(--text); cursor: pointer; transition: all 0.15s ease;
+    }
+    .preset-btn:hover { border-color: var(--cyan); }
+    .preset-btn.rank-1 { border-color: rgba(16, 185, 129, 0.65); }
+    .preset-btn.rank-2 { border-color: rgba(56, 189, 248, 0.45); }
+    .preset-btn.rank-3 { border-color: rgba(245, 158, 11, 0.45); }
+    .preset-btn.selected-neon {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(16, 185, 129, 0.22));
+      border-color: var(--neon); color: #ecfeff;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.45), inset 0 0 8px rgba(34, 211, 238, 0.22);
+    }
+    .preset-formula { font-size: 0.84rem; font-weight: 800; line-height: 1.2; }
+    .preset-meta { font-size: 0.72rem; font-weight: 700; color: var(--muted); line-height: 1.2; }
+    .preset-btn.selected-neon .preset-meta { color: #a5f3fc; }
+
+    .rec-box { background: var(--surface-2); border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 11px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .rec-box.main { border-color: rgba(16, 185, 129, 0.58); }
+    .rec-box.alt { border-color: rgba(168, 85, 247, 0.58); }
+    .rec-box.gold { border-color: rgba(245, 158, 11, 0.65); }
+    .rec-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .rec-formula { font-size: 1rem; font-weight: 800; color: #6ee7b7; }
+    .rec-box.alt .rec-formula { color: #d8b4fe; }
+    .rec-box.gold .rec-formula { color: #fcd34d; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px; max-width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); text-align: left; white-space: nowrap; }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    .pill-td { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .pill-tl { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .pill-m4 { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .pill-m3 { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .pill-m2 { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .pill-none { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+    .due-ready { color: #6ee7b7; font-weight: 700; }
+    .due-fresh { color: #7dd3fc; font-weight: 700; }
+    .due-dormant { color: #fcd34d; font-weight: 700; }
+
+    .stat-list { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; }
+    .stat-chip { background: var(--surface-2); border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 8px; padding: 6px 10px; max-width: 100%; overflow-wrap: anywhere; }
+
+    .panel-box { background: var(--surface-2); border: 1px solid rgba(148, 163, 184, 0.26); border-radius: 11px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .panel-title { font-size: 0.9rem; font-weight: 700; }
+    .count-badge { font-size: 0.76rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); color: #bae6fd; }
+    .count-badge.clash { background: rgba(34, 211, 238, 0.18); color: #a5f3fc; border: 1px solid rgba(34, 211, 238, 0.42); }
+    .count-badge.empty { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    .shoot-box { background: rgba(6, 10, 20, 0.72); border: 1px solid rgba(16, 185, 129, 0.32); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .shoot-line { font-size: 0.86rem; color: #ecfdf5; overflow-wrap: anywhere; word-break: break-word; }
+    .shoot-direct { font-size: 0.94rem; font-weight: 800; color: #6ee7b7; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #059669; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-weight: 700; font-size: 0.88rem; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-kicker">Telemetry &amp; Isolated Assembly Engine</div>
+        <h1>Nexus One TD/TL V5.5 Final</h1>
+        <p>Tampungan DB Terpisah • Gap 2DD/2DB • Adu AI Manual &amp; Rating • AI Kuat/OFF • Isolasi 4D/3D</p>
+      </div>
+      <span class="badge">Mandiri • Per Pasaran</span>
+    </header>
+
+    <nav class="hud-nav" aria-label="Navigasi Halaman">
+      <div class="tab-strip">
+        <button type="button" class="tab-btn active" data-page="page-db"><span>01 · Database &amp; Analisa</span><span>DB</span></button>
+        <button type="button" class="tab-btn" data-page="page-ref"><span>02 · Acuan ON/OFF</span><span>A/B</span></button>
+        <button type="button" class="tab-btn" data-page="page-exec"><span>03 · Adu Rumus, Filter &amp; Rakitan</span><span>4D/3D</span></button>
+      </div>
+      <div class="hud-telemetry">
+        <span class="hud-chip">Pasaran: <strong id="hudMarket">SID</strong></span>
+        <span class="hud-chip">DB Tersimpan: <strong id="hudVaultCount">0</strong></span>
+        <span class="hud-chip">Neon Aktif: <strong id="hudNeon">0</strong></span>
+        <span class="hud-chip">Filter 2D ON: <strong id="hudFilters">0/4</strong></span>
+        <span class="hud-chip">Auto-Shoot: <strong id="hudShoot">OFF</strong></span>
+        <span class="hud-chip">2DD/2DB: <strong id="hud2D">0 / 0</strong></span>
+        <span class="hud-chip">4D (Bebas Filter): <strong id="hud4D">0</strong></span>
+        <span class="hud-chip">3D (Bebas Filter): <strong id="hud3D">0</strong></span>
+      </div>
+    </nav>
+
+    <!-- HALAMAN 01 -->
+    <section class="card page-view active" id="page-db">
+      <div class="card-header">
+        <div>
+          <div class="card-title">1. Database Pasaran, Gap per Sisi &amp; Gab Pola</div>
+          <div class="card-sub">Kolom Input Masal dan Tampungan Database Aktif dipisah agar menghapus input tidak menghapus data tersimpan.</div>
+        </div>
+        <div class="toolbar">
+          <span class="status-pill" id="dbStatusBadge">Tampungan Aman</span>
+          <button type="button" class="btn btn-accent btn-sm" id="btnSample">Muat Contoh 8 Putaran</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnReset">Reset Semua</button>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <div class="card-header">
+          <span class="panel-title">Database Pasaran (Input Masal vs Tampungan Aktif)</span>
+          <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="dbMarketBody">Hide</button>
+        </div>
+        <div class="collapsible-body" id="dbMarketBody">
+          <div class="market-bar">
+            <div class="market-select-wrap">
+              <label class="field-label" for="marketSelect">Pasaran Aktif</label>
+              <select id="marketSelect"></select>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnAddMarket">+ Tambah Pasaran</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnEditMarket">Edit Nama Pasaran</button>
+          </div>
+
+          <div class="grid-2">
+            <!-- Kolom Input Masal -->
+            <div class="db-split-box">
+              <div class="panel-head">
+                <span class="panel-title">Kolom Input Masal (Sementara)</span>
+                <span class="count-badge" id="bulkCountBadge">0 putaran</span>
+              </div>
+              <textarea id="dbBulkInput" class="mono" placeholder="Tempel/ketik result 4D baru di sini, misal: 0672 4960 7798 0180"></textarea>
+              <div class="toolbar">
+                <button type="button" class="btn btn-accent btn-sm" id="btnAppendVault">Gabungkan ke Tampungan</button>
+                <button type="button" class="btn btn-warn btn-sm" id="btnReplaceVault">Timpa Tampungan</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnClearBulkInput">Hapus Input Masal</button>
+              </div>
+              <div class="card-sub">Menghapus Kolom Input Masal tidak menyentuh Tampungan Database pasaran aktif.</div>
+            </div>
+
+            <!-- Tampungan Database Aktif -->
+            <div class="db-split-box vault">
+              <div class="panel-head">
+                <span class="panel-title">Tampungan Database Aktif (<span id="vaultMarketLabel">SID</span>)</span>
+                <span class="count-badge" id="vaultCountBadge">0 putaran</span>
+              </div>
+              <textarea id="dbVaultView" class="mono" readonly placeholder="Belum ada data tersimpan di tampungan pasaran ini."></textarea>
+              <div class="toolbar">
+                <button type="button" class="btn btn-primary btn-sm" id="btnEditVault">Edit Tampungan</button>
+                <button type="button" class="btn btn-accent btn-sm" id="btnSaveVaultEdit" style="display:none;">Simpan Tampungan</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnCancelVaultEdit" style="display:none;">Batal Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btnResetVault">Reset Tampungan</button>
+              </div>
+              <div class="card-sub">Sumber utama analisa transisi, gap, dan Gab Pola untuk pasaran aktif.</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div>
+              <label class="field-label" for="inputOrder">Urutan Input</label>
+              <select id="inputOrder">
+                <option value="oldest-first">Terlama → Terbaru</option>
+                <option value="newest-first">Terbaru → Terlama</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="windowSize">Jendela Evaluasi</label>
+              <select id="windowSize">
+                <option value="0">Semua Putaran</option>
+                <option value="5">5 Transisi Terakhir</option>
+                <option value="10">10 Transisi Terakhir</option>
+                <option value="20">20 Transisi Terakhir</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAnalyze">Analisa Tampungan</button>
+            <span class="card-sub" id="metaSummary" style="margin-left:auto;">0 transisi valid</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="rec-box main"><span class="rec-tag">Rekomendasi Dominan Utama (Referensi)</span><div class="rec-formula" id="recMain">-</div><div class="card-sub" id="recMainReason">Belum ada data analisis.</div></div>
+        <div class="rec-box alt"><span class="rec-tag">Alternatif Momentum Terakhir (Referensi)</span><div class="rec-formula" id="recAlt">-</div><div class="card-sub" id="recAltReason">Belum ada data analisis.</div></div>
+        <div class="rec-box gold"><span class="rec-tag">Dominansi Jaring Emas 3 Dewa</span><div class="rec-formula" id="recSetDominant">-</div><div class="card-sub" id="recSetReason">Skor bobot: 4D=3, 3D=2, 2D=1.</div></div>
+      </div>
+
+      <div class="sub-card">
+        <div class="card-header">
+          <div>
+            <div class="panel-title">Gap Rumus TL/TD per Sisi (2DD vs 2DB)</div>
+            <div class="card-sub">Deret gap = selisih indeks antar-hit; Absen = putaran sejak hit terakhir; Status dibanding median gap.</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="gapSideBody">Hide</button>
+        </div>
+        <div class="collapsible-body" id="gapSideBody">
+          <div class="grid-2">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>2DD Rumus</th><th>Hit</th><th>Gap</th><th>Avg/Med</th><th>Min-Max</th><th>Absen</th><th>Status</th></tr></thead>
+                <tbody id="gap2DDBody"><tr><td colspan="7" style="color:var(--muted);">Belum ada data.</td></tr></tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>2DB Rumus</th><th>Hit</th><th>Gap</th><th>Avg/Med</th><th>Min-Max</th><th>Absen</th><th>Status</th></tr></thead>
+                <tbody id="gap2DBBody"><tr><td colspan="7" style="color:var(--muted);">Belum ada data.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <div class="card-header">
+          <div>
+            <div class="panel-title">Gap Pola Besar/Kecil &amp; Ganjil/Genap (per Sisi 2DD &amp; 2DB)</div>
+            <div class="card-sub">Membantu membaca siklus pola sebelum mengaktifkan sakelar target posisi di Halaman 03.</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="gapPatternBody">Hide</button>
+        </div>
+        <div class="collapsible-body" id="gapPatternBody">
+          <div class="grid-2">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>2DD Pola (B/K &amp; G/G)</th><th>Hit</th><th>Gap</th><th>Med</th><th>Absen</th><th>Status</th></tr></thead>
+                <tbody id="gapPat2DDBody"><tr><td colspan="6" style="color:var(--muted);">Belum ada data.</td></tr></tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>2DB Pola (B/K &amp; G/G)</th><th>Hit</th><th>Gap</th><th>Med</th><th>Absen</th><th>Status</th></tr></thead>
+                <tbody id="gapPat2DBBody"><tr><td colspan="6" style="color:var(--muted);">Belum ada data.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <div class="card-header">
+          <div>
+            <div class="panel-title">Rekap Gab Pola (Set ABC × Rumus TL/TD) &amp; Jarak Ulang</div>
+            <div class="card-sub">Melacak kapan irisan Set A/B/C dan rumus TD/TL berulang beserta gap putarannya.</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="gabPolaBody">Hide</button>
+        </div>
+        <div class="collapsible-body" id="gabPolaBody">
+          <div class="stat-list" id="gabPolaChips"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Gab Pola (Set ABC × TL/TD)</th><th>Hit</th><th>Gap</th><th>Avg/Med</th><th>Absen</th><th>Status</th></tr></thead>
+              <tbody id="gabPolaBodyRows"><tr><td colspan="6" style="color:var(--muted);">Belum ada data.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-card addon">
+        <div class="card-header">
+          <div>
+            <div class="panel-title">Saran Pelengkap dari Tampungan Aktif (Draft Opt-In)</div>
+            <div class="card-sub">Klik Isi Draft untuk menyalin ke kolom pelengkap Halaman 03 (sakelar tetap manual).</div>
+          </div>
+          <div class="toolbar" style="gap: 6px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnFillAddonDraft">Isi Draft ke Halaman 3</button>
+            <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="draftBody">Hide</button>
+          </div>
+        </div>
+        <div class="collapsible-body" id="draftBody">
+          <div class="stat-list" id="addonHintChips">
+            <span class="stat-chip">Saran OFF ACKE: -</span>
+            <span class="stat-chip">Dominansi B/K: -</span>
+            <span class="stat-chip">Dominansi G/G: -</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-list" id="freqChips"></div>
+
+      <div class="sub-card">
+        <div class="card-header">
+          <span class="panel-title">Tabel Pemetaan Transisi</span>
+          <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="tableBodyWrap">Hide</button>
+        </div>
+        <div class="collapsible-body" id="tableBodyWrap">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Acuan (A)</th><th>OFF (B)</th><th>Target</th>
+                  <th>2DD (As-Kop)</th><th>2DB (Kep-Ekor)</th><th>Rumus Transisi</th>
+                  <th>Gab Pola</th><th>Set ABC</th><th>Match</th>
+                </tr>
+              </thead>
+              <tbody id="mappingBody"><tr><td colspan="10" style="color: var(--muted);">Belum ada pemetaan transisi.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 02 -->
+    <section class="card page-view" id="page-ref">
+      <div class="card-header">
+        <div>
+          <div class="card-title">2. Result 4D Acuan (ON/OFF) &amp; Opsi Output</div>
+          <div class="card-sub">Mengganti atau menghapus Result 4D Acuan otomatis me-reset tampungan 2DD/2DB, 4D/3D, AI, dan Auto-Shoot.</div>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnSyncLast">Ambil Result 4D Terakhir Tampungan</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearRef4D">Hapus Acuan</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetAcuan">Reset Acuan &amp; Grup B</button>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="ref4D">Result 4D Acuan (Target Berikutnya)</label>
+          <input type="text" id="ref4D" class="mono" maxlength="4" placeholder="Contoh: 7445" />
+        </div>
+        <div>
+          <label class="field-label" for="groupA">Kelompok A — ON (Digit Unik)</label>
+          <input type="text" id="groupA" class="mono" readonly placeholder="Otomatis dari Result 4D" />
+        </div>
+        <div>
+          <div class="card-header" style="margin-bottom: 5px; gap: 4px;">
+            <label class="field-label" for="groupB" style="margin-bottom: 0;">Kelompok B — OFF (Sisa 0–9)</label>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClearGroupB" style="padding: 2px 7px; font-size: 0.7rem;">Hapus B</button>
+          </div>
+          <input type="text" id="groupB" class="mono" placeholder="Otomatis (bisa di-override)" />
+        </div>
+      </div>
+      <div class="ref-strip">
+        <span class="ref-pill">Set Dominan: <strong id="refSetBadge">-</strong></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCopyRef">Salin Teks Referensi</button>
+      </div>
+      <div class="toolbar">
+        <div>
+          <label class="field-label" for="outSep">Pemisah Output</label>
+          <select id="outSep">
+            <option value="*">Bintang (*)</option>
+            <option value=", ">Koma (, )</option>
+            <option value=" ">Spasi ( )</option>
+            <option value="\n">Baris Baru (Enter)</option>
+          </select>
+        </div>
+        <label class="check-pill"><input type="checkbox" id="optBB" checked /> Wajib BB</label>
+        <label class="check-pill"><input type="checkbox" id="optTwin" checked /> Twin 1 Line</label>
+      </div>
+    </section>
+
+    <!-- HALAMAN 03 -->
+    <section class="card page-view" id="page-exec">
+      <div class="card-header">
+        <div>
+          <div class="card-title">3. Adu Rumus Neon, Auto-AI 3 Tabel, Auto-Shoot Opsional &amp; Rakitan Terisolasi</div>
+          <div class="card-sub">Rakit 4D &amp; Generate 3D terputus total dari filter 2D maupun Auto-Shoot.</div>
+        </div>
+      </div>
+
+      <div class="sub-card warn">
+        <div class="card-header">
+          <div>
+            <span class="panel-title">Adu Rumus (Multi-Select Neon) &amp; Pemisah Kres</span>
+            <div class="card-sub">Kelompok dikelompokkan di atas: KRES 2x / KRES 3x dan #1x (tanpa tanda x di tiap line).</div>
+          </div>
+          <div class="toolbar" style="gap: 6px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClearManualInput">Hapus Input</button>
+            <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="manualFormulaBody">Hide</button>
+          </div>
+        </div>
+        <div class="collapsible-body" id="manualFormulaBody">
+          <div class="grid-2" style="align-items: end;">
+            <div>
+              <label class="field-label" for="manualFormulaInput">Adu Rumus Tunggal (Fallback jika tidak ada tombol neon)</label>
+              <input type="text" id="manualFormulaInput" class="mono" placeholder="Contoh: TD(B) + TL(AB)" />
+            </div>
+            <div>
+              <label class="field-label" for="clashViewMode">Tampilan Blok Kres / #1x</label>
+              <select id="clashViewMode">
+                <option value="all">Pisah Blok: KRES &amp; #1x</option>
+                <option value="clash">KRES Saja (≥2x)</option>
+                <option value="unique">#1x Saja</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-warn" id="btnApplyManual">Terapkan Tunggal</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClearNeon">Bersihkan Pilihan Neon</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnResetManual">Reset Rumus</button>
+            <span class="card-sub" id="neonSelectionInfo">Neon aktif: 0 tombol (pakai tunggal)</span>
+          </div>
+          <div class="ref-strip">
+            <span class="ref-pill">Ref Utama: <strong id="refMainBadge">-</strong></span>
+            <span class="ref-pill">Ref Alternatif: <strong id="refAltBadge">-</strong></span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="formula2DD">Rumus 2DD (Depan — Tunggal)</label>
+              <select id="formula2DD">
+                <option value="TD(A)">TD(A) — A × A</option>
+                <option value="TD(B)" selected>TD(B) — B × B</option>
+                <option value="TL(AB)">TL(AB) — A × B &amp; B × A</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="formula2DB">Rumus 2DB (Belakang — Tunggal)</label>
+              <select id="formula2DB">
+                <option value="TD(A)">TD(A) — A × A</option>
+                <option value="TD(B)" selected>TD(B) — B × B</option>
+                <option value="TL(AB)">TL(AB) — A × B &amp; B × A</option>
+              </select>
+            </div>
+          </div>
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+      </div>
+
+      <div class="sub-card addon">
+        <div class="card-header">
+          <div>
+            <span class="panel-title">Modul Auto-AI (3 Tabel × 3 Digit: Index, Mistik, Taysen)</span>
+            <div class="card-sub">Adu manual bebas centang atau Auto-Adu rating kemunculan; 1x masuk AI OFF, ≥2x di-highlight AI Kuat.</div>
+          </div>
+          <div class="toolbar" style="gap: 6px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnGenAi3">Generate 3 AI</button>
+            <button type="button" class="btn btn-accent btn-sm" id="btnRunManualAduAi">Adu Manual</button>
+            <button type="button" class="btn btn-warn btn-sm" id="btnAutoRateAi">Auto-Adu Rating</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnCopyAduAi">Salin Adu AI</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnResetAutoAi">Hapus AI</button>
+            <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="autoAiBody">Hide</button>
+          </div>
+        </div>
+        <div class="collapsible-body" id="autoAiBody">
+          <div class="grid-4">
+            <div><label class="field-label" for="aiValIndex">AI Index (3 Digit)</label><input type="text" id="aiValIndex" class="mono" readonly placeholder="-" /></div>
+            <div><label class="field-label" for="aiValMistik">AI Mistik (3 Digit)</label><input type="text" id="aiValMistik" class="mono" readonly placeholder="-" /></div>
+            <div><label class="field-label" for="aiValTaysen">AI Taysen (3 Digit)</label><input type="text" id="aiValTaysen" class="mono" readonly placeholder="-" /></div>
+            <div><label class="field-label" for="aiValMid">AI Tengah (Ref Kop-Kep)</label><input type="text" id="aiValMid" class="mono" readonly placeholder="-" /></div>
+          </div>
+
+          <div class="toolbar">
+            <span class="card-sub" style="font-weight:700;color:var(--text);">Pilih Manual AI:</span>
+            <label class="check-pill"><input type="checkbox" id="chkAiIndex" checked /> Index</label>
+            <label class="check-pill"><input type="checkbox" id="chkAiMistik" checked /> Mistik</label>
+            <label class="check-pill"><input type="checkbox" id="chkAiTaysen" /> Taysen</label>
+            <div>
+              <label class="field-label" for="manualAduMode">Mode Adu Manual</label>
+              <select id="manualAduMode">
+                <option value="cross">Silang (Sumber 1 × Sumber 2 / Gabungan)</option>
+                <option value="clash">Irisan / KRES (≥2x muncul)</option>
+                <option value="pool">Gabung Digit Unik</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="ai-strong-box">
+              <div class="panel-head">
+                <span class="ai-strong-title">AI Kuat (Rating Kemunculan ≥2x)</span>
+                <div class="toolbar" style="gap: 6px;">
+                  <button type="button" class="btn btn-accent btn-sm" id="btnUseStrong1">Gunakan Terkuat 1</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnUseStrong2">Gunakan Terkuat 2</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnAduStrong">Adu AI Kuat</button>
+                </div>
+              </div>
+              <div class="ai-strong-val mono" id="aiStrongPairs">-</div>
+              <div class="card-sub" id="aiStrongFreq">Frekuensi: -</div>
+            </div>
+
+            <div class="ai-off-box">
+              <div class="panel-head">
+                <span class="ai-off-title">AI OFF (Kemunculan 1x Saja)</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnAduAiOff">Adu AI OFF</button>
+              </div>
+              <div class="ai-off-val mono" id="aiOffDigits">-</div>
+              <div class="card-sub">Terpisah dari AI Kuat; tetap bisa diadu mandiri sebagai cadangan/eksperimen.</div>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="aduAiPreview">Preview Hasil Adu AI</label>
+            <textarea id="aduAiPreview" class="mono preview-wrap" readonly placeholder="Belum diadu"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-card shoot">
+        <div class="card-header">
+          <div>
+            <label class="check-pill" style="border-color: rgba(16, 185, 129, 0.55);">
+              <input type="checkbox" id="enableAutoShoot" />
+              <strong>Auto-Shoot Opsional (Referensi Cepat — Default OFF)</strong>
+            </label>
+            <div class="card-sub">Menyusun 5–10 line kandidat teratas (2D/3D/4D) &amp; 1–3 Direct Shoot terkuat tanpa mengubah rakitan utama.</div>
+          </div>
+          <div class="toolbar" style="gap: 6px;">
+            <button type="button" class="btn btn-accent btn-sm" id="btnRunAutoShoot">Hitung Auto-Shoot</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClearAutoShoot">Hapus Shoot</button>
+            <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="autoShootBody">Hide</button>
+          </div>
+        </div>
+        <div class="collapsible-body collapsed" id="autoShootBody">
+          <div class="grid-2">
+            <div class="shoot-box">
+              <div class="panel-head">
+                <span class="panel-title">Direct Shoot Terkuat (1–3 Line)</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnCopyDirectShoot">Salin Direct</button>
+              </div>
+              <div class="shoot-line"><strong>4D:</strong> <span class="mono shoot-direct" id="shoot4DDirect">-</span></div>
+              <div class="shoot-line"><strong>3D:</strong> <span class="mono shoot-direct" id="shoot3DDirect">-</span></div>
+              <div class="shoot-line"><strong>2D:</strong> <span class="mono shoot-direct" id="shoot2DDirect">-</span></div>
+            </div>
+            <div class="shoot-box">
+              <div class="panel-head">
+                <span class="panel-title">Kandidat Teratas (5–10 Line)</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnCopyTopShoot">Salin Top 4D</button>
+              </div>
+              <div class="shoot-line"><strong>4D:</strong> <span class="mono" id="shoot4DTop">-</span></div>
+              <div class="shoot-line"><strong>3D:</strong> <span class="mono" id="shoot3DTop">-</span></div>
+              <div class="shoot-line"><strong>2D:</strong> <span class="mono" id="shoot2DTop">-</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <div class="card-header">
+          <div>
+            <span class="panel-title">Filter 2D (AI / ACKE / Besar-Kecil / Ganjil-Genap)</span>
+            <div class="card-sub">Hanya memotong Pool 2DD &amp; 2DB sesuai target posisi — tidak menyentuh 4D maupun 3D.</div>
+          </div>
+          <div class="toolbar" style="gap: 6px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnResetAllFilters">Reset Semua Filter</button>
+            <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="filter2dSuiteBody">Hide</button>
+          </div>
+        </div>
+
+        <div class="collapsible-body" id="filter2dSuiteBody">
+          <div class="sub-card filter">
+            <div class="card-header">
+              <label class="check-pill" style="border-color: rgba(168, 85, 247, 0.55);"><input type="checkbox" id="enableAiFilter" /> <strong>[1] Filter 3 AI (2DD &amp; 2DB)</strong></label>
+              <div class="toolbar" style="gap: 6px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnResetAI">Hapus AI</button>
+                <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="aiBody">Hide</button>
+              </div>
+            </div>
+            <div class="collapsible-body" id="aiBody">
+              <div class="grid-3">
+                <div><label class="field-label" for="ai2DD">AI 2DD (As &amp; Kop)</label><input type="text" id="ai2DD" class="mono" placeholder="Contoh: 257" /></div>
+                <div><label class="field-label" for="ai2DT">AI 2DT (Referensi saja)</label><input type="text" id="ai2DT" class="mono" placeholder="Tidak memotong 4D/3D" /></div>
+                <div><label class="field-label" for="ai2DB">AI 2DB (Kepala &amp; Ekor)</label><input type="text" id="ai2DB" class="mono" placeholder="Contoh: 3516" /></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-card addon">
+            <div class="card-header">
+              <label class="check-pill"><input type="checkbox" id="enableAckeFilter" /> <strong>[2] ACKE OFF (2DD &amp; 2DB)</strong></label>
+              <div class="toolbar" style="gap: 6px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnResetACKE">Hapus ACKE</button>
+                <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="ackeBody">Hide</button>
+              </div>
+            </div>
+            <div class="collapsible-body" id="ackeBody">
+              <div class="grid-4">
+                <div><label class="field-label" for="offAs">OFF As (2DD[0])</label><input type="text" id="offAs" class="mono" placeholder="Contoh: 19" /></div>
+                <div><label class="field-label" for="offKop">OFF Kop (2DD[1])</label><input type="text" id="offKop" class="mono" placeholder="Contoh: 28" /></div>
+                <div><label class="field-label" for="offKepala">OFF Kepala (2DB[0])</label><input type="text" id="offKepala" class="mono" placeholder="Contoh: 37" /></div>
+                <div><label class="field-label" for="offEkor">OFF Ekor (2DB[1])</label><input type="text" id="offEkor" class="mono" placeholder="Contoh: 46" /></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-card addon">
+            <div class="card-header">
+              <div class="toolbar" style="gap: 8px;">
+                <label class="check-pill"><input type="checkbox" id="enableSizeFilter" /> <strong>[3] Besar/Kecil</strong></label>
+                <label class="check-pill"><input type="checkbox" id="enableParityFilter" /> <strong>[4] Ganjil/Genap</strong></label>
+              </div>
+              <div class="toolbar" style="gap: 6px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnResetParitySize">Reset Pola</button>
+                <button type="button" class="btn btn-ghost btn-sm toggle-btn" data-target="patternBody">Hide</button>
+              </div>
+            </div>
+            <div class="collapsible-body" id="patternBody">
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="sizeMode">Mode Besar/Kecil (Kecil 0–4, Besar 5–9)</label>
+                  <select id="sizeMode">
+                    <option value="any">Bebas (Tidak Memangkas)</option>
+                    <option value="majority-small">Mayoritas Kecil</option>
+                    <option value="majority-big">Mayoritas Besar</option>
+                    <option value="balanced">Seimbang</option>
+                  </select>
+                  <label class="field-label" for="sizeTarget" style="margin-top: 6px;">Target Posisi Besar/Kecil</label>
+                  <select id="sizeTarget">
+                    <option value="2db" selected>2DB Saja (2DD Aman)</option>
+                    <option value="2dd">2DD Saja (2DB Aman)</option>
+                    <option value="both">Keduanya (2DD &amp; 2DB)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="parityMode">Mode Ganjil/Genap</label>
+                  <select id="parityMode">
+                    <option value="any">Bebas (Tidak Memangkas)</option>
+                    <option value="majority-even">Mayoritas Genap</option>
+                    <option value="majority-odd">Mayoritas Ganjil</option>
+                    <option value="balanced">Seimbang</option>
+                  </select>
+                  <label class="field-label" for="parityTarget" style="margin-top: 6px;">Target Posisi Ganjil/Genap</label>
+                  <select id="parityTarget">
+                    <option value="2db" selected>2DB Saja (2DD Aman)</option>
+                    <option value="2dd">2DD Saja (2DB Aman)</option>
+                    <option value="both">Keduanya (2DD &amp; 2DB)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="btn btn-accent" id="btnGen2D">Generate 2D (2DD &amp; 2DB)</button>
+        <button type="button" class="btn btn-primary" id="btnGen4D">Rakit 4D (2DD × 2DB Layar, Bebas Filter)</button>
+        <button type="button" class="btn btn-violet" id="btnGen3D">Generate 3D (dari 4D Layar, Bebas Filter)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel-box">
+          <div class="panel-head">
+            <span class="panel-title">Pool 2DD (Depan)</span>
+            <div class="toolbar" style="gap: 6px;">
+              <span class="count-badge clash" id="split2DD">Kres 0 · #1x 0</span>
+              <span class="count-badge" id="count2DD">0 line</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset2DD">Hapus 2DD</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="copy2DD">Salin 2DD Murni</button>
+            </div>
+          </div>
+          <div class="group-copy-bar" id="groupCopy2DD"></div>
+          <textarea id="out2DD" class="mono out-area" readonly placeholder="Hasil 2DD terpisah (blok KRES Nx &amp; #1x)..."></textarea>
+        </div>
+        <div class="panel-box">
+          <div class="panel-head">
+            <span class="panel-title">Pool 2DB (Belakang)</span>
+            <div class="toolbar" style="gap: 6px;">
+              <span class="count-badge clash" id="split2DB">Kres 0 · #1x 0</span>
+              <span class="count-badge" id="count2DB">0 line</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset2DB">Hapus 2DB</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="copy2DB">Salin 2DB Murni</button>
+            </div>
+          </div>
+          <div class="group-copy-bar" id="groupCopy2DB"></div>
+          <textarea id="out2DB" class="mono out-area" readonly placeholder="Hasil 2DB terpisah (blok KRES Nx &amp; #1x)..."></textarea>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel-box">
+          <div class="panel-head">
+            <span class="panel-title">Hasil Rakitan 4D (Terputus dari Filter)</span>
+            <div class="toolbar" style="gap: 6px;">
+              <span class="count-badge" id="count4D">0 line</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset4D">Hapus 4D</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="copy4D">Salin 4D</button>
+            </div>
+          </div>
+          <textarea id="out4D" class="mono out-area-lg" readonly placeholder="Hasil perkalian silang 2DD × 2DB di layar..."></textarea>
+        </div>
+        <div class="panel-box">
+          <div class="panel-head">
+            <span class="panel-title">Hasil 3D (Terputus dari Filter)</span>
+            <div class="toolbar" style="gap: 6px;">
+              <span class="count-badge" id="count3D">0 line</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset3D">Hapus 3D</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="copy3D">Salin 3D</button>
+            </div>
+          </div>
+          <textarea id="out3D" class="mono out-area-lg" readonly placeholder="Hasil 3 digit belakang dari 4D di layar..."></textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Berhasil!</div>
+
+  <script>
+    const STORAGE_KEY = "nexus_one_td_tl_v5_5_vault_split";
+    const DEFAULT_MARKETS = ["SID", "HK", "SGP"];
+    const ALL_DIGITS = ["0","1","2","3","4","5","6","7","8","9"];
+    const PRESET_FORMULAS = [
+      "TD(B) + TL(AB)", "TD(A) + TL(AB)", "TL(AB) + TD(B)",
+      "TD(A) + TD(B)", "TL(AB) + TL(AB)", "TD(A) + TD(A)",
+      "TD(B) + TD(B)", "TL(AB) + TD(A)", "TD(B) + TD(A)"
+    ];
+    const JARING_EMAS_3_DEWA = {
+      A: new Set(["1","3","4","6","7","8","9"]),
+      B: new Set(["0","2","3","4","5","7","8"]),
+      C: new Set(["1","2","4","5","6","7","9"])
+    };
+    const INDEX_MAP  = { "0":"5","1":"6","2":"7","3":"8","4":"9","5":"0","6":"1","7":"2","8":"3","9":"4" };
+    const MISTIK_MAP = { "0":"8","1":"7","2":"6","3":"9","4":"5","5":"4","6":"2","7":"1","8":"0","9":"3" };
+    const TAYSEN_MAP = { "0":"7","1":"4","2":"9","3":"2","4":"1","5":"8","6":"3","7":"0","8":"5","9":"2" };
+
+    const $ = (id) => document.getElementById(id);
+    const marketSelect = $("marketSelect"), dbStatusBadge = $("dbStatusBadge");
+    const dbBulkInput = $("dbBulkInput"), dbVaultView = $("dbVaultView"), vaultMarketLabel = $("vaultMarketLabel");
+    const bulkCountBadge = $("bulkCountBadge"), vaultCountBadge = $("vaultCountBadge"), hudVaultCount = $("hudVaultCount");
+    const btnEditVault = $("btnEditVault"), btnSaveVaultEdit = $("btnSaveVaultEdit"), btnCancelVaultEdit = $("btnCancelVaultEdit");
+    const inputOrder = $("inputOrder"), windowSize = $("windowSize"), mappingBody = $("mappingBody");
+    const freqChips = $("freqChips"), addonHintChips = $("addonHintChips"), metaSummary = $("metaSummary");
+    const recMain = $("recMain"), recMainReason = $("recMainReason"), recAlt = $("recAlt"), recAltReason = $("recAltReason");
+    const recSetDominant = $("recSetDominant"), recSetReason = $("recSetReason");
+    const gap2DDBody = $("gap2DDBody"), gap2DBBody = $("gap2DBBody"), gapPat2DDBody = $("gapPat2DDBody"), gapPat2DBBody = $("gapPat2DBBody");
+    const gabPolaChips = $("gabPolaChips"), gabPolaBodyRows = $("gabPolaBodyRows");
+    const ref4D = $("ref4D"), groupA = $("groupA"), groupB = $("groupB");
+    const refMainBadge = $("refMainBadge"), refAltBadge = $("refAltBadge"), refSetBadge = $("refSetBadge");
+    const manualFormulaInput = $("manualFormulaInput"), clashViewMode = $("clashViewMode");
+    const neonSelectionInfo = $("neonSelectionInfo"), presetGrid = $("presetGrid"), formula2DD = $("formula2DD"), formula2DB = $("formula2DB");
+    const aiValIndex = $("aiValIndex"), aiValMistik = $("aiValMistik"), aiValTaysen = $("aiValTaysen"), aiValMid = $("aiValMid");
+    const chkAiIndex = $("chkAiIndex"), chkAiMistik = $("chkAiMistik"), chkAiTaysen = $("chkAiTaysen"), manualAduMode = $("manualAduMode");
+    const aiStrongPairs = $("aiStrongPairs"), aiStrongFreq = $("aiStrongFreq"), aiOffDigits = $("aiOffDigits"), aduAiPreview = $("aduAiPreview");
+    const enableAutoShoot = $("enableAutoShoot"), shoot4DDirect = $("shoot4DDirect"), shoot3DDirect = $("shoot3DDirect"), shoot2DDirect = $("shoot2DDirect");
+    const shoot4DTop = $("shoot4DTop"), shoot3DTop = $("shoot3DTop"), shoot2DTop = $("shoot2DTop");
+    const outSep = $("outSep"), optBB = $("optBB"), optTwin = $("optTwin");
+    const enableAiFilter = $("enableAiFilter"), ai2DD = $("ai2DD"), ai2DT = $("ai2DT"), ai2DB = $("ai2DB");
+    const enableAckeFilter = $("enableAckeFilter"), offAs = $("offAs"), offKop = $("offKop"), offKepala = $("offKepala"), offEkor = $("offEkor");
+    const enableSizeFilter = $("enableSizeFilter"), enableParityFilter = $("enableParityFilter");
+    const sizeMode = $("sizeMode"), sizeTarget = $("sizeTarget"), parityMode = $("parityMode"), parityTarget = $("parityTarget");
+    const out2DD = $("out2DD"), out2DB = $("out2DB"), out4D = $("out4D"), out3D = $("out3D");
+    const groupCopy2DD = $("groupCopy2DD"), groupCopy2DB = $("groupCopy2DB");
+    const split2DD = $("split2DD"), split2DB = $("split2DB");
+    const count2DD = $("count2DD"), count2DB = $("count2DB"), count4D = $("count4D"), count3D = $("count3D");
+    const hudMarket = $("hudMarket"), hudNeon = $("hudNeon"), hudFilters = $("hudFilters"), hudShoot = $("hudShoot"), hud2D = $("hud2D"), hud4D = $("hud4D"), hud3D = $("hud3D");
+    const toast = $("toast");
+
+    let activePage = "page-db", collapsedMap = { autoShootBody: true }, activeMarket = "SID";
+    let marketsData = {
+      SID: { vaultText: "", bulkText: "", inputOrder: "oldest-first", windowSize: "0" },
+      HK: { vaultText: "", bulkText: "", inputOrder: "oldest-first", windowSize: "0" },
+      SGP: { vaultText: "", bulkText: "", inputOrder: "oldest-first", windowSize: "0" }
+    };
+    let isEditingVault = false, vaultBackupText = "";
+    let latestAddonDraft = { offAs: [], offKop: [], offKepala: [], offEkor: [], sizeMode: "any", parityMode: "any" };
+    let rankedPresetList = [], selectedNeonFormulas = [];
+    let lastComboCount = {}, lastTransitionCombo = "", lastSeries = [];
+    let gapScores2DD = {}, gapScores2DB = {};
+    let manualBOverride = false;
+    let raw2DD = [], raw2DB = [], clashCount2DD = {}, clashCount2DB = {};
+    let filtered2DD = [], filtered2DB = [], groups2DD = {}, groups2DB = {};
+    let lastAutoShoot = { d2Top: [], d3Top: [], d4Top: [], d2Direct: [], d3Direct: [], d4Direct: [] };
+    let strongPairsList = [], strongDigitsRanked = [], offDigitsList = [];
+
+    function showToast(msg) {
+      toast.textContent = msg; toast.classList.add("show");
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function extractTokens4D(text) {
+      return String(text || "").split(/[^0-9]+/).filter(t => t.length === 4);
+    }
+
+    function extractPureTokens(text, expectedLen) {
+      const cleaned = String(text || "").replace(/===[^=\n]+===/g, " ");
+      const matches = cleaned.match(new RegExp(`\\b\\d{${expectedLen}}\\b`, "g")) || [];
+      return Array.from(new Set(matches)).sort();
+    }
+
+    function getSep() { return outSep.value === "\\n" ? "\n" : outSep.value; }
+
+    function setActivePage(pageId) {
+      activePage = ["page-db", "page-ref", "page-exec"].includes(pageId) ? pageId : "page-db";
+      document.querySelectorAll(".page-view").forEach(sec => sec.classList.toggle("active", sec.id === activePage));
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.page === activePage));
+      saveState();
+    }
+
+    function applyCollapsedMap() {
+      document.querySelectorAll(".toggle-btn").forEach(btn => {
+        const body = $(btn.dataset.target);
+        if (!body) return;
+        const isCollapsed = Boolean(collapsedMap[btn.dataset.target]);
+        body.classList.toggle("collapsed", isCollapsed);
+        btn.textContent = isCollapsed ? "Show" : "Hide";
+      });
+    }
+
+    function refreshDbBadges() {
+      const bulkCnt = extractTokens4D(dbBulkInput.value).length;
+      const vaultCnt = extractTokens4D(dbVaultView.value).length;
+      bulkCountBadge.textContent = `${bulkCnt} putaran`;
+      vaultCountBadge.textContent = `${vaultCnt} putaran`;
+      hudVaultCount.textContent = String(vaultCnt);
+      vaultMarketLabel.textContent = activeMarket;
+      if (isEditingVault) {
+        dbStatusBadge.textContent = "Mode Edit Tampungan";
+        dbStatusBadge.classList.add("editing");
+      } else {
+        dbStatusBadge.textContent = "Tampungan Aman";
+        dbStatusBadge.classList.remove("editing");
+      }
+    }
+
+    function setVaultEditMode(editing) {
+      isEditingVault = editing;
+      dbVaultView.readOnly = !editing;
+      btnEditVault.style.display = editing ? "none" : "";
+      btnSaveVaultEdit.style.display = editing ? "" : "none";
+      btnCancelVaultEdit.style.display = editing ? "" : "none";
+      if (editing) {
+        vaultBackupText = dbVaultView.value;
+        dbVaultView.focus();
+      }
+      refreshDbBadges();
+    }
+
+    function updateNeonInfo() {
+      const n = selectedNeonFormulas.length;
+      hudNeon.textContent = String(n);
+      neonSelectionInfo.textContent = n > 0
+        ? `Neon aktif: ${n} tombol (${selectedNeonFormulas.join(" | ")})`
+        : `Neon aktif: 0 tombol (pakai tunggal: ${formula2DD.value} + ${formula2DB.value})`;
+    }
+
+    function updateHud() {
+      hudMarket.textContent = activeMarket;
+      hudVaultCount.textContent = String(extractTokens4D(dbVaultView.value).length);
+      hudNeon.textContent = String(selectedNeonFormulas.length);
+      const activeCount = [
+        enableAiFilter.checked, enableAckeFilter.checked,
+        enableSizeFilter.checked && sizeMode.value !== "any",
+        enableParityFilter.checked && parityMode.value !== "any"
+      ].filter(Boolean).length;
+      hudFilters.textContent = `${activeCount}/4`;
+      hudShoot.textContent = enableAutoShoot.checked ? "ON" : "OFF";
+      hud2D.textContent = `${filtered2DD.length} / ${filtered2DB.length}`;
+      hud4D.textContent = String(extractPureTokens(out4D.value, 4).length);
+      hud3D.textContent = String(extractPureTokens(out3D.value, 3).length);
+    }
+
+    function normalizeMarketName(raw) { return String(raw || "").trim().toUpperCase().replace(/\s+/g, " "); }
+
+    function renderMarketOptions() {
+      if (!Object.keys(marketsData).length) DEFAULT_MARKETS.forEach(m => { marketsData[m] = { vaultText: "", bulkText: "", inputOrder: "oldest-first", windowSize: "0" }; });
+      if (!marketsData[activeMarket]) activeMarket = Object.keys(marketsData)[0];
+      marketSelect.innerHTML = Object.keys(marketsData).map(m => `<option value="${m.replace(/"/g, "&quot;")}">${m}</option>`).join("");
+      marketSelect.value = activeMarket;
+    }
+
+    function loadMarketIntoUI(marketName) {
+      const data = marketsData[marketName] || { vaultText: "", bulkText: "", inputOrder: "oldest-first", windowSize: "0" };
+      setVaultEditMode(false);
+      dbVaultView.value = data.vaultText || "";
+      dbBulkInput.value = data.bulkText || "";
+      inputOrder.value = data.inputOrder || "oldest-first";
+      windowSize.value = data.windowSize || "0";
+      refreshDbBadges();
+      analyzeDatabase();
+      updateHud();
+    }
+
+    function appendBulkToVault() {
+      const incoming = extractTokens4D(dbBulkInput.value);
+      if (!incoming.length) { showToast("Kolom Input Masal kosong atau tidak ada 4D valid."); return; }
+      const existing = extractTokens4D(dbVaultView.value);
+      const merged = [...existing, ...incoming].join(" ");
+      marketsData[activeMarket].vaultText = merged;
+      dbVaultView.value = merged;
+      refreshDbBadges(); saveState(); analyzeDatabase(); updateHud();
+      showToast(`+${incoming.length} putaran digabungkan ke Tampungan ${activeMarket}.`);
+    }
+
+    function replaceVaultWithBulk() {
+      const incoming = extractTokens4D(dbBulkInput.value);
+      if (!incoming.length) { showToast("Kolom Input Masal kosong — gunakan Reset Tampungan jika ingin mengosongkan."); return; }
+      const nextText = incoming.join(" ");
+      marketsData[activeMarket].vaultText = nextText;
+      dbVaultView.value = nextText;
+      refreshDbBadges(); saveState(); analyzeDatabase(); updateHud();
+      showToast(`Tampungan ${activeMarket} ditimpa (${incoming.length} putaran).`);
+    }
+
+    function digitsFrom4D(code) {
+      const clean = String(code || "").replace(/[^0-9]/g, "");
+      if (!clean) return { a: [], b: [] };
+      const a = Array.from(new Set(clean.split(""))).sort();
+      return { a, b: ALL_DIGITS.filter(d => !a.includes(d)) };
+    }
+
+    function parseDigitsList(raw) { return Array.from(new Set(String(raw || "").replace(/[^0-9]/g, "").split(""))).sort(); }
+    function allInSet(str, setObj) { return str.split("").every(ch => setObj.has(ch)); }
+    function matchSetsFor2D(pair2D) { const hits = ["A","B","C"].filter(s => allInSet(pair2D, JARING_EMAS_3_DEWA[s])); return hits.length ? hits.join("/") : "OFF"; }
+
+    function evaluateJaringEmas(target4D) {
+      const d3 = target4D.slice(1), d2 = target4D.slice(2), matchedSets = [], perSetLevel = { A: 0, B: 0, C: 0 };
+      let bestLevel = 0;
+      ["A", "B", "C"].forEach(s => {
+        const setObj = JARING_EMAS_3_DEWA[s];
+        let lvl = allInSet(target4D, setObj) ? 4 : allInSet(d3, setObj) ? 3 : allInSet(d2, setObj) ? 2 : 0;
+        perSetLevel[s] = lvl;
+        if (lvl > 0) { matchedSets.push(`${s}(${lvl}D)`); if (lvl > bestLevel) bestLevel = lvl; }
+      });
+      const map = { 4: ["Match 4D", "pill-m4"], 3: ["Match 3D", "pill-m3"], 2: ["Match 2D", "pill-m2"], 0: ["No Match", "pill-none"] };
+      return { label: map[bestLevel][0], badgeClass: map[bestLevel][1], bestLevel, perSetLevel, matchedText: matchedSets.join(", ") || "-" };
+    }
+
+    function medianOf(arr) {
+      if (!arr.length) return null;
+      const s = arr.slice().sort((a, b) => a - b);
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    }
+
+    function computeGapStats(indices, totalLen) {
+      if (!indices.length) return { hits: 0, gaps: [], avg: "-", med: null, minMax: "-", due: null, status: "Kosong", cls: "", score: 0 };
+      const gaps = [];
+      for (let i = 1; i < indices.length; i++) gaps.push(indices[i] - indices[i - 1]);
+      const due = (totalLen - 1) - indices[indices.length - 1];
+      const avg = gaps.length ? (gaps.reduce((a, b) => a + b, 0) / gaps.length).toFixed(1) : "-";
+      const med = medianOf(gaps);
+      const minMax = gaps.length ? `${Math.min(...gaps)}-${Math.max(...gaps)}` : "-";
+      let status = "1x Hit", cls = "due-fresh", score = indices.length * 10;
+      if (med !== null) {
+        if (due >= med) { status = "Siap Masuk"; cls = "due-ready"; score += 35 + Math.min(25, (due - med) * 5); }
+        else if (due <= 1) { status = "Baru Keluar"; cls = "due-fresh"; score += 5; }
+        else { status = "Dormant"; cls = "due-dormant"; score += 18; }
+      }
+      return { hits: indices.length, gaps, avg, med, minMax, due, status, cls, score };
+    }
+
+    function pairSizeLabel(pair2D) {
+      const vals = pair2D.split("").map(n => parseInt(n, 10));
+      const big = vals.filter(v => v >= 5).length, small = 2 - big;
+      return big > small ? "Besar" : small > big ? "Kecil" : "Seimbang";
+    }
+
+    function pairParityLabel(pair2D) {
+      const vals = pair2D.split("").map(n => parseInt(n, 10));
+      const odd = vals.filter(v => v % 2 === 1).length, even = 2 - odd;
+      return odd > even ? "Ganjil" : even > odd ? "Genap" : "Seimbang";
+    }
+
+    function computeAddonHints(series) {
+      if (!series.length) {
+        latestAddonDraft = { offAs: [], offKop: [], offKepala: [], offEkor: [], sizeMode: "any", parityMode: "any" };
+        addonHintChips.innerHTML = '<span class="stat-chip">Saran OFF ACKE: -</span><span class="stat-chip">Dominansi B/K: -</span><span class="stat-chip">Dominansi G/G: -</span>';
+        return;
+      }
+      const posCounts = [0, 1, 2, 3].map(() => Object.fromEntries(ALL_DIGITS.map(d => [d, 0])));
+      let bigCnt = 0, smallCnt = 0, oddCnt = 0, evenCnt = 0;
+      series.forEach(code => {
+        for (let i = 0; i < 4; i++) {
+          const ch = code[i], num = parseInt(ch, 10);
+          posCounts[i][ch]++;
+          if (num >= 5) bigCnt++; else smallCnt++;
+          if (num % 2 === 1) oddCnt++; else evenCnt++;
+        }
+      });
+      const pickColdest = (c) => ALL_DIGITS.slice().sort((a, b) => c[a] - c[b] || a.localeCompare(b)).slice(0, 2);
+      const hAs = pickColdest(posCounts[0]), hKop = pickColdest(posCounts[1]), hKep = pickColdest(posCounts[2]), hEkor = pickColdest(posCounts[3]);
+      const sugSize = bigCnt > smallCnt ? "majority-big" : smallCnt > bigCnt ? "majority-small" : "balanced";
+      const sugParity = oddCnt > evenCnt ? "majority-odd" : evenCnt > oddCnt ? "majority-even" : "balanced";
+      latestAddonDraft = { offAs: hAs, offKop: hKop, offKepala: hKep, offEkor: hEkor, sizeMode: sugSize, parityMode: sugParity };
+      const lSize = { "majority-big": "Besar", "majority-small": "Kecil", balanced: "Seimbang" }[sugSize];
+      const lParity = { "majority-odd": "Ganjil", "majority-even": "Genap", balanced: "Seimbang" }[sugParity];
+      addonHintChips.innerHTML =
+        `<span class="stat-chip"><strong>OFF ACKE</strong>: As=${hAs.join("")} • Kop=${hKop.join("")} • Kep=${hKep.join("")} • Ekor=${hEkor.join("")}</span>` +
+        `<span class="stat-chip"><strong>B/K</strong>: ${lSize} (${bigCnt}B / ${smallCnt}K)</span>` +
+        `<span class="stat-chip"><strong>G/G</strong>: ${lParity} (${oddCnt}G / ${evenCnt}Gn)</span>`;
+    }
+
+    function renderRankedPresets(comboCount = lastComboCount, lastCombo = lastTransitionCombo) {
+      lastComboCount = comboCount; lastTransitionCombo = lastCombo;
+      const scored = PRESET_FORMULAS.map((formula, idx) => {
+        const key = `2DD ${formula.replace(" + ", " + 2DB ")}`;
+        return { formula, count: comboCount[key] || 0, isLast: lastCombo === key ? 1 : 0, idx };
+      });
+      const rankedOrder = scored.filter(i => i.count > 0).sort((a, b) => b.count - a.count || b.isLast - a.isLast || a.idx - b.idx);
+      const zeroOrder = scored.filter(i => i.count === 0).sort((a, b) => a.idx - b.idx);
+      rankedPresetList = [...rankedOrder, ...zeroOrder];
+
+      presetGrid.innerHTML = rankedPresetList.map((item, i) => {
+        const hasRank = item.count > 0, rank = i + 1, isNeon = selectedNeonFormulas.includes(item.formula);
+        const cls = [!hasRank ? "" : rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "", isNeon ? "selected-neon" : ""].filter(Boolean).join(" ");
+        const statusTxt = isNeon ? "NEON ON" : (hasRank ? `${item.count}x · #${rank}` : "0x");
+        return `<button type="button" class="preset-btn ${cls}" data-formula="${item.formula}"><span class="preset-formula">${item.formula}</span><span class="preset-meta">${statusTxt}</span></button>`;
+      }).join("");
+      updateNeonInfo();
+    }
+
+    function classifyPair(d1, d2, setA, setB) {
+      const isTwin = d1 === d2;
+      const label = (setA.includes(d1) && setA.includes(d2)) ? "TD(A)" : (setB.includes(d1) && setB.includes(d2)) ? "TD(B)" : "TL(AB)";
+      return { label, isTwin, text: isTwin ? `${label} [Twin]` : label };
+    }
+
+    function clearAutoAiOutputs() {
+      aiValIndex.value = aiValMistik.value = aiValTaysen.value = aiValMid.value = "";
+      aduAiPreview.value = "";
+      aiStrongPairs.textContent = "-";
+      aiStrongFreq.textContent = "Frekuensi: -";
+      aiOffDigits.textContent = "-";
+      strongPairsList = []; strongDigitsRanked = []; offDigitsList = [];
+    }
+
+    function clearAutoShootOutputs() {
+      lastAutoShoot = { d2Top: [], d3Top: [], d4Top: [], d2Direct: [], d3Direct: [], d4Direct: [] };
+      shoot4DDirect.textContent = shoot3DDirect.textContent = shoot2DDirect.textContent = "-";
+      shoot4DTop.textContent = shoot3DTop.textContent = shoot2DTop.textContent = "-";
+    }
+
+    function clearAllPoolsAndRakitan() {
+      raw2DD = []; raw2DB = []; clashCount2DD = {}; clashCount2DB = {};
+      filtered2DD = []; filtered2DB = []; groups2DD = {}; groups2DB = {};
+      out2DD.value = ""; out2DB.value = "";
+      groupCopy2DD.innerHTML = ""; groupCopy2DB.innerHTML = "";
+      split2DD.textContent = "Kres 0 · #1x 0"; split2DB.textContent = "Kres 0 · #1x 0";
+      count2DD.classList.remove("empty"); count2DB.classList.remove("empty");
+      count2DD.textContent = "0 line"; count2DB.textContent = "0 line";
+      out4D.value = ""; out3D.value = "";
+      count4D.classList.remove("empty"); count3D.classList.remove("empty");
+      count4D.textContent = "0 line"; count3D.textContent = "0 line";
+    }
+
+    function onRef4DChanged(notify = false) {
+      const clean = ref4D.value.replace(/[^0-9]/g, "").slice(0, 4);
+      ref4D.value = clean;
+      manualBOverride = false;
+      if (!clean) { groupA.value = ""; groupB.value = ""; }
+      else { const { a, b } = digitsFrom4D(clean); groupA.value = a.join(","); groupB.value = b.join(","); }
+      clearAutoAiOutputs(); clearAutoShootOutputs(); clearAllPoolsAndRakitan();
+      updateHud(); saveState();
+      if (notify) showToast(clean ? `Acuan diganti ke ${clean} — tampungan & AI di-reset.` : "Acuan dihapus — tampungan & AI di-reset.");
+    }
+
+    function parseVaultDatabase() {
+      const tokens = extractTokens4D(dbVaultView.value);
+      return inputOrder.value === "newest-first" ? tokens.slice().reverse() : tokens;
+    }
+
+    function ensureBasisReady() {
+      let setA = parseDigitsList(groupA.value), setB = parseDigitsList(groupB.value);
+      if (!setA.length && ref4D.value.trim()) {
+        const { a, b } = digitsFrom4D(ref4D.value);
+        groupA.value = a.join(",");
+        if (!manualBOverride) groupB.value = b.join(",");
+        setA = parseDigitsList(groupA.value); setB = parseDigitsList(groupB.value);
+      }
+      return { setA, setB };
+    }
+
+    function renderGapRows(tbody, mapIdx, totalLen, labels, includeMinMax = true) {
+      tbody.innerHTML = labels.map(lbl => {
+        const st = computeGapStats(mapIdx[lbl] || [], totalLen);
+        const gapTxt = st.gaps.length ? st.gaps.join(",") : "-";
+        const dueTxt = st.due === null ? "-" : String(st.due);
+        const medTxt = st.med === null ? "-" : String(st.med);
+        if (includeMinMax) {
+          return `<tr><td class="mono"><strong>${lbl}</strong></td><td>${st.hits}</td><td class="mono">${gapTxt}</td><td class="mono">${st.avg}/${medTxt}</td><td class="mono">${st.minMax}</td><td>${dueTxt}</td><td><span class="${st.cls}">${st.status}</span></td></tr>`;
+        }
+        return `<tr><td class="mono"><strong>${lbl}</strong></td><td>${st.hits}</td><td class="mono">${gapTxt}</td><td class="mono">${medTxt}</td><td>${dueTxt}</td><td><span class="${st.cls}">${st.status}</span></td></tr>`;
+      }).join("");
+    }
+
+    function analyzeDatabase() {
+      const series = parseVaultDatabase();
+      lastSeries = series;
+      if (series.length < 2) {
+        mappingBody.innerHTML = '<tr><td colspan="10" style="color: var(--muted);">Tampungan butuh minimal 2 result 4D valid untuk membentuk transisi.</td></tr>';
+        gap2DDBody.innerHTML = gap2DBBody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Butuh minimal 2 result 4D.</td></tr>';
+        gapPat2DDBody.innerHTML = gapPat2DBBody.innerHTML = gabPolaBodyRows.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Butuh minimal 2 result 4D.</td></tr>';
+        gabPolaChips.innerHTML = freqChips.innerHTML = "";
+        metaSummary.textContent = `[${activeMarket}] 0 transisi valid`;
+        recMain.textContent = recAlt.textContent = recSetDominant.textContent = refMainBadge.textContent = refAltBadge.textContent = refSetBadge.textContent = "-";
+        gapScores2DD = {}; gapScores2DB = {};
+        computeAddonHints(series); renderRankedPresets({}, ""); return;
+      }
+
+      const transitions = [];
+      for (let i = 1; i < series.length; i++) {
+        const ref = series[i - 1], target = series[i], { a, b } = digitsFrom4D(ref);
+        const dd = classifyPair(target[0], target[1], a, b), db = classifyPair(target[2], target[3], a, b);
+        const sDD = matchSetsFor2D(target.slice(0, 2)), sDB = matchSetsFor2D(target.slice(2, 4));
+        const gabPola = `Set ${sDD}·${dd.label} + Set ${sDB}·${db.label}`;
+        transitions.push({
+          idx: i, ref, a, b, target, dd, db, sDD, sDB, gabPola,
+          pDD: `${pairSizeLabel(target.slice(0,2))}/${pairParityLabel(target.slice(0,2))}`,
+          pDB: `${pairSizeLabel(target.slice(2,4))}/${pairParityLabel(target.slice(2,4))}`,
+          combo: `2DD ${dd.label} + 2DB ${db.label}`, gold: evaluateJaringEmas(target)
+        });
+      }
+      const win = parseInt(windowSize.value, 10) || 0;
+      const active = win > 0 ? transitions.slice(-win) : transitions;
+      computeAddonHints(active.map(t => t.target));
+
+      const ddCount = { "TD(A)": 0, "TD(B)": 0, "TL(AB)": 0 }, dbCount = { "TD(A)": 0, "TD(B)": 0, "TL(AB)": 0 }, comboCount = {};
+      const idxDD = { "TD(A)": [], "TD(B)": [], "TL(AB)": [] }, idxDB = { "TD(A)": [], "TD(B)": [], "TL(AB)": [] };
+      const idxPatDD = {}, idxPatDB = {}, idxGab = {};
+      const setScore = { A: 0, B: 0, C: 0 }, setHits = { A: { h4: 0, h3: 0, h2: 0 }, B: { h4: 0, h3: 0, h2: 0 }, C: { h4: 0, h3: 0, h2: 0 } };
+      const matchCount = { m4: 0, m3: 0, m2: 0, none: 0 };
+
+      active.forEach((t, pos) => {
+        ddCount[t.dd.label]++; dbCount[t.db.label]++;
+        idxDD[t.dd.label].push(pos); idxDB[t.db.label].push(pos);
+        if (!idxPatDD[t.pDD]) idxPatDD[t.pDD] = []; idxPatDD[t.pDD].push(pos);
+        if (!idxPatDB[t.pDB]) idxPatDB[t.pDB] = []; idxPatDB[t.pDB].push(pos);
+        if (!idxGab[t.gabPola]) idxGab[t.gabPola] = []; idxGab[t.gabPola].push(pos);
+        comboCount[t.combo] = (comboCount[t.combo] || 0) + 1;
+        if (t.gold.bestLevel === 4) matchCount.m4++; else if (t.gold.bestLevel === 3) matchCount.m3++; else if (t.gold.bestLevel === 2) matchCount.m2++; else matchCount.none++;
+        ["A", "B", "C"].forEach(s => { const lvl = t.gold.perSetLevel[s]; if (lvl === 4) { setScore[s] += 3; setHits[s].h4++; } else if (lvl === 3) { setScore[s] += 2; setHits[s].h3++; } else if (lvl === 2) { setScore[s] += 1; setHits[s].h2++; } });
+      });
+
+      gapScores2DD = {}; gapScores2DB = {};
+      ["TD(A)", "TD(B)", "TL(AB)"].forEach(k => {
+        gapScores2DD[k] = computeGapStats(idxDD[k], active.length).score;
+        gapScores2DB[k] = computeGapStats(idxDB[k], active.length).score;
+      });
+
+      renderGapRows(gap2DDBody, idxDD, active.length, ["TD(A)", "TD(B)", "TL(AB)"], true);
+      renderGapRows(gap2DBBody, idxDB, active.length, ["TD(A)", "TD(B)", "TL(AB)"], true);
+      renderGapRows(gapPat2DDBody, idxPatDD, active.length, Object.keys(idxPatDD).sort(), false);
+      renderGapRows(gapPat2DBBody, idxPatDB, active.length, Object.keys(idxPatDB).sort(), false);
+
+      const gabSorted = Object.keys(idxGab).sort((a, b) => idxGab[b].length - idxGab[a].length);
+      gabPolaChips.innerHTML = gabSorted.slice(0, 6).map(k => `<span class="stat-chip"><strong>${k}</strong>: ${idxGab[k].length}x</span>`).join("");
+      gabPolaBodyRows.innerHTML = gabSorted.map(k => {
+        const st = computeGapStats(idxGab[k], active.length);
+        return `<tr><td class="mono"><strong>${k}</strong></td><td>${st.hits}</td><td class="mono">${st.gaps.join(",") || "-"}</td><td class="mono">${st.avg}/${st.med ?? "-"}</td><td>${st.due ?? "-"}</td><td><span class="${st.cls}">${st.status}</span></td></tr>`;
+      }).join("");
+
+      const bestDD = Object.entries(ddCount).sort((x, y) => y[1] - x[1])[0][0];
+      const bestDB = Object.entries(dbCount).sort((x, y) => y[1] - x[1])[0][0];
+      const lastItem = active[active.length - 1], mainLabel = `2DD ${bestDD} + 2DB ${bestDB}`;
+
+      recMain.textContent = mainLabel; recMainReason.textContent = `2DD ${bestDD} (${ddCount[bestDD]}/${active.length}) • 2DB ${bestDB} (${dbCount[bestDB]}/${active.length})`;
+      recAlt.textContent = lastItem.combo; recAltReason.textContent = `Transisi terakhir ${lastItem.ref} → ${lastItem.target}`;
+
+      const topSet = ["A", "B", "C"].sort((x, y) => setScore[y] - setScore[x] || setHits[y].h4 - setHits[x].h4 || setHits[y].h3 - setHits[x].h3 || setHits[y].h2 - setHits[x].h2)[0];
+      const domLabel = setScore[topSet] > 0 ? `Set ${topSet} Dominan` : "Belum Ada Dominansi";
+      recSetDominant.textContent = domLabel; recSetReason.textContent = `Skor A:${setScore.A} • B:${setScore.B} • C:${setScore.C} (Match 4D:${matchCount.m4}, 3D:${matchCount.m3}, 2D:${matchCount.m2})`;
+      refMainBadge.textContent = mainLabel; refAltBadge.textContent = lastItem.combo; refSetBadge.textContent = `${domLabel} (A:${setScore.A}/B:${setScore.B}/C:${setScore.C})`;
+      metaSummary.textContent = `[${activeMarket}] ${active.length} transisi dievaluasi (dari ${transitions.length} total)`;
+
+      freqChips.innerHTML = [
+        ...Object.entries(comboCount).sort((x, y) => y[1] - x[1]).map(([k, v]) => `<span class="stat-chip"><strong>${k}</strong>: ${v}x</span>`),
+        ...["A", "B", "C"].map(s => `<span class="stat-chip"><strong>Set ${s}</strong>: skor ${setScore[s]} (4D:${setHits[s].h4}, 3D:${setHits[s].h3}, 2D:${setHits[s].h2})</span>`)
+      ].join("");
+
+      renderRankedPresets(comboCount, lastItem.combo);
+      mappingBody.innerHTML = active.map(t => `<tr><td>${t.idx}</td><td class="mono">${t.ref} <span style="color:var(--muted)">(${t.a.join("")})</span></td><td class="mono">${t.b.join("")}</td><td class="mono"><strong>${t.target}</strong></td><td><span class="${t.dd.label === "TL(AB)" ? "pill-tl" : "pill-td"}">${t.dd.text}</span></td><td><span class="${t.db.label === "TL(AB)" ? "pill-tl" : "pill-td"}">${t.db.text}</span></td><td class="mono">${t.combo}</td><td class="mono">${t.gabPola}</td><td class="mono">${t.gold.matchedText}</td><td><span class="${t.gold.badgeClass}">${t.gold.label}</span></td></tr>`).join("");
+    }
+
+    function mapDigits3(seedDigits, mapObj) {
+      const out = [];
+      seedDigits.forEach(d => { const m = mapObj[d]; if (m && !out.includes(m) && out.length < 3) out.push(m); });
+      ALL_DIGITS.forEach(d => { const m = mapObj[d]; if (out.length < 3 && !out.includes(m)) out.push(m); });
+      return out.slice(0, 3);
+    }
+
+    function computeRatingFromSources(sources) {
+      const freq = {};
+      sources.forEach(src => src.split("").forEach(d => { freq[d] = (freq[d] || 0) + 1; }));
+      const ranked = Object.entries(freq).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      const strongDigits = ranked.filter(([, c]) => c >= 2).map(([d]) => d);
+      const offDigits = ranked.filter(([, c]) => c === 1).map(([d]) => d);
+      const pairs = [];
+      for (let i = 0; i + 1 < strongDigits.length; i += 2) pairs.push(strongDigits[i] + strongDigits[i + 1]);
+      if (strongDigits.length % 2 === 1) pairs.push(strongDigits[strongDigits.length - 1]);
+      strongDigitsRanked = strongDigits; strongPairsList = pairs; offDigitsList = offDigits;
+      aiStrongPairs.textContent = pairs.length ? pairs.join("*") : "Belum ada (semua 1x)";
+      aiStrongFreq.textContent = ranked.length ? "Frekuensi: " + ranked.map(([d, c]) => `${d}=${c}x`).join(" • ") : "Frekuensi: -";
+      aiOffDigits.textContent = offDigits.length ? offDigits.join("") : "-";
+    }
+
+    function generateAi3Sets() {
+      const cleanRef = ref4D.value.replace(/[^0-9]/g, "");
+      const ref = (cleanRef || (lastSeries[lastSeries.length - 1] || "")).padEnd(4, "0").slice(0, 4);
+      if (!cleanRef && !lastSeries.length) { showToast("Isi Result 4D Acuan dulu untuk Generate 3 AI."); return; }
+      const dIdx = mapDigits3([ref[0], ref[2], ref[1]], INDEX_MAP);
+      const dMis = mapDigits3([ref[1], ref[3], ref[0]], MISTIK_MAP);
+      const dTay = mapDigits3([ref[3], ref[2], ref[1]], TAYSEN_MAP);
+      const dMid = Array.from(new Set([ref[1], ref[2], INDEX_MAP[ref[1]], MISTIK_MAP[ref[2]]])).slice(0, 3);
+      aiValIndex.value = dIdx.join(""); aiValMistik.value = dMis.join(""); aiValTaysen.value = dTay.join(""); aiValMid.value = dMid.join("");
+      computeRatingFromSources([
+        dIdx.join(""), dMis.join(""), dTay.join(""),
+        mapDigits3([ref[2], ref[0], ref[3]], INDEX_MAP).join(""),
+        mapDigits3([ref[3], ref[1], ref[2]], MISTIK_MAP).join("")
+      ]);
+      aduAiPreview.value = strongPairsList.join(getSep());
+      saveState(); showToast("3 AI (masing-masing 3 digit) & rating diperbarui.");
+    }
+
+    function getSelectedManualSources() {
+      const list = [];
+      if (chkAiIndex.checked && aiValIndex.value) list.push(aiValIndex.value);
+      if (chkAiMistik.checked && aiValMistik.value) list.push(aiValMistik.value);
+      if (chkAiTaysen.checked && aiValTaysen.value) list.push(aiValTaysen.value);
+      return list;
+    }
+
+    function runManualAduAi() {
+      const sources = getSelectedManualSources();
+      if (!sources.length) { showToast("Centang minimal 1 sumber AI & pastikan sudah di-generate."); return; }
+      const mode = manualAduMode.value, out = new Set(), hitMap = {};
+      if (mode === "pool") {
+        Array.from(new Set(sources.join("").split(""))).sort().forEach(d => out.add(d));
+      } else if (sources.length === 1) {
+        const s = sources[0];
+        for (let i = 0; i < s.length; i++) for (let j = 0; j < s.length; j++) {
+          if (i === j && !optTwin.checked) continue;
+          out.add(s[i] + s[j]);
+        }
+      } else {
+        for (let a = 0; a < sources.length; a++) {
+          for (let b = a + 1; b < sources.length; b++) {
+            sources[a].split("").forEach(d1 => sources[b].split("").forEach(d2 => {
+              if (d1 === d2 && !optTwin.checked) return;
+              const p = d1 + d2; out.add(p); hitMap[p] = (hitMap[p] || 0) + 1;
+              if (optBB.checked) { const rev = d2 + d1; out.add(rev); hitMap[rev] = (hitMap[rev] || 0) + 1; }
+            }));
+          }
+        }
+      }
+      let list = Array.from(out).sort();
+      if (mode === "clash") { const clashes = list.filter(x => (hitMap[x] || 0) >= 2); list = clashes.length ? clashes : []; }
+      aduAiPreview.value = list.join(getSep());
+      saveState(); showToast(`Adu manual selesai (${list.length} item).`);
+    }
+
+    function aduDigitPool(digits, label) {
+      const clean = Array.from(new Set(String(digits || "").replace(/[^0-9]/g, "").split("")));
+      if (clean.length < 2) { showToast(`Butuh minimal 2 digit untuk adu ${label}.`); return; }
+      const set = new Set();
+      clean.forEach(d1 => clean.forEach(d2 => {
+        if (d1 === d2 && !optTwin.checked) return;
+        set.add(d1 + d2);
+        if (optBB.checked) set.add(d2 + d1);
+      }));
+      aduAiPreview.value = Array.from(set).sort().join(getSep());
+      saveState(); showToast(`Adu ${label} selesai.`);
+    }
+
+    function useStrongTo2DB(tierCount) {
+      if (!strongPairsList.length) { showToast("Belum ada AI Kuat (≥2x) untuk dipakai ke 2DB."); return; }
+      const pickedPairs = strongPairsList.slice(0, tierCount);
+      ai2DB.value = Array.from(new Set(pickedPairs.join("").split(""))).sort().join("");
+      enableAiFilter.checked = true; renderAllPools();
+      showToast(`AI Kuat #${tierCount} (${pickedPairs.join("*")}) diterapkan ke Filter AI 2DB.`);
+    }
+
+    function runAutoShoot() {
+      const { setA, setB } = ensureBasisReady();
+      if (!setA.length && !setB.length) { showToast("Isi Result 4D Acuan dulu untuk Auto-Shoot."); return; }
+      if (!aiValIndex.value) generateAi3Sets();
+      const bestDD = ["TD(A)", "TD(B)", "TL(AB)"].sort((a, b) => (gapScores2DD[b] || 0) - (gapScores2DD[a] || 0))[0];
+      const bestDB = ["TD(A)", "TD(B)", "TL(AB)"].sort((a, b) => (gapScores2DB[b] || 0) - (gapScores2DB[a] || 0))[0];
+      const poolDD = poolFromFormula(bestDD, setA, setB, optBB.checked, optTwin.checked);
+      const poolDB = poolFromFormula(bestDB, setA, setB, optBB.checked, optTwin.checked);
+      const aiSet = new Set((strongDigitsRanked.length ? strongDigitsRanked : (aiValIndex.value + aiValMistik.value + aiValTaysen.value).split("")));
+      const score2D = (line) => (aiSet.has(line[0]) ? 2 : 0) + (aiSet.has(line[1]) ? 2 : 0) + (line[0] !== line[1] ? 1 : 0);
+      const topDD = poolDD.slice().sort((a, b) => score2D(b) - score2D(a) || a.localeCompare(b)).slice(0, 6);
+      const topDB = poolDB.slice().sort((a, b) => score2D(b) - score2D(a) || a.localeCompare(b)).slice(0, 6);
+      const d2Top = Array.from(new Set([...topDD.slice(0, 5), ...topDB.slice(0, 5)])).slice(0, 10);
+      const combos4D = [];
+      topDD.slice(0, 4).forEach(dd => topDB.slice(0, 4).forEach(db => combos4D.push({ c4: dd + db, score: score2D(dd) + score2D(db) })));
+      combos4D.sort((a, b) => b.score - a.score || a.c4.localeCompare(b.c4));
+      const d4Top = combos4D.slice(0, 10).map(x => x.c4);
+      const d3Top = Array.from(new Set(d4Top.map(x => x.slice(1)))).slice(0, 10);
+      const d4Direct = d4Top.slice(0, 3);
+      const d3Direct = Array.from(new Set(d4Direct.map(x => x.slice(1)))).slice(0, 3);
+      const d2Direct = Array.from(new Set([...topDD.slice(0, 2), ...topDB.slice(0, 1)])).slice(0, 3);
+      lastAutoShoot = { d2Top, d3Top, d4Top, d2Direct, d3Direct, d4Direct };
+      shoot4DDirect.textContent = d4Direct.join("*") || "-"; shoot3DDirect.textContent = d3Direct.join("*") || "-"; shoot2DDirect.textContent = d2Direct.join("*") || "-";
+      shoot4DTop.textContent = d4Top.join("*") || "-"; shoot3DTop.textContent = d3Top.join("*") || "-"; shoot2DTop.textContent = d2Top.join("*") || "-";
+      if (!enableAutoShoot.checked) { enableAutoShoot.checked = true; collapsedMap.autoShootBody = false; applyCollapsedMap(); }
+      updateHud(); saveState(); showToast("Auto-Shoot opsional diperbarui.");
+    }
+
+    function normalizeToken(token) {
+      const s = String(token || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (s === "TDA" || s === "AA") return "TD(A)";
+      if (s === "TDB" || s === "BB") return "TD(B)";
+      if (s === "TLAB" || s === "TL" || s === "AB" || s === "BA") return "TL(AB)";
+      return null;
+    }
+
+    function parseManualMatchup(raw) {
+      const cleaned = String(raw || "").replace(/2DD|2DB/gi, " ").trim();
+      if (!cleaned) return null;
+      const parts = cleaned.split(/\s*\+\s*|\s+vs\s+|\s*x\s*|\s*×\s*/i).filter(Boolean);
+      if (parts.length === 1) { const s = normalizeToken(parts[0]); return s ? { dd: s, db: s } : null; }
+      const dd = normalizeToken(parts[0]), db = normalizeToken(parts[1]);
+      return dd && db ? { dd, db } : null;
+    }
+
+    function hasAnyDigit(str, aiDigits) { return !aiDigits.length || str.split("").some(ch => aiDigits.includes(ch)); }
+    function passAcke2D(line, kind, fAcke) {
+      if (kind === "2DD") return !(fAcke.as.length && fAcke.as.includes(line[0])) && !(fAcke.kop.length && fAcke.kop.includes(line[1]));
+      if (kind === "2DB") return !(fAcke.kep.length && fAcke.kep.includes(line[0])) && !(fAcke.ekor.length && fAcke.ekor.includes(line[1]));
+      return true;
+    }
+    function passSize(line, mode) {
+      if (mode === "any") return true;
+      let big = 0, small = 0;
+      for (let i = 0; i < line.length; i++) { if (parseInt(line[i], 10) >= 5) big++; else small++; }
+      return mode === "majority-big" ? big > small : mode === "majority-small" ? small > big : big === small;
+    }
+    function passParity(line, mode) {
+      if (mode === "any") return true;
+      let odd = 0, even = 0;
+      for (let i = 0; i < line.length; i++) { if (parseInt(line[i], 10) % 2 === 1) odd++; else even++; }
+      return mode === "majority-odd" ? odd > even : mode === "majority-even" ? even > odd : odd === even;
+    }
+    function targetMatchesKind(target, kind) { return target === "both" || target === kind; }
+
+    function applyAddonPipeline2D(baseList, kind, fAcke) {
+      let current = baseList.slice(), lastDropStage = null;
+      if (enableAckeFilter.checked) { const next = current.filter(x => passAcke2D(x, kind, fAcke)); if (current.length > 0 && next.length === 0) lastDropStage = "ACKE"; current = next; }
+      if (enableSizeFilter.checked && sizeMode.value !== "any" && targetMatchesKind(sizeTarget.value, kind)) { const next = current.filter(x => passSize(x, sizeMode.value)); if (current.length > 0 && next.length === 0 && !lastDropStage) lastDropStage = "Besar/Kecil"; current = next; }
+      if (enableParityFilter.checked && parityMode.value !== "any" && targetMatchesKind(parityTarget.value, kind)) { const next = current.filter(x => passParity(x, parityMode.value)); if (current.length > 0 && next.length === 0 && !lastDropStage) lastDropStage = "Ganjil/Genap"; current = next; }
+      return { list: current, lastDropStage };
+    }
+
+    function buildPairs(set1, set2, allowBB, allowTwin) {
+      const out = new Set();
+      set1.forEach(d1 => set2.forEach(d2 => { if (d1 === d2 && !allowTwin) return; out.add(d1 + d2); if (allowBB) out.add(d2 + d1); }));
+      return out;
+    }
+
+    function poolFromFormula(code, setA, setB, allowBB, allowTwin) {
+      const res = new Set();
+      if (code === "TD(A)") buildPairs(setA, setA, allowBB, allowTwin).forEach(x => res.add(x));
+      if (code === "TD(B)") buildPairs(setB, setB, allowBB, allowTwin).forEach(x => res.add(x));
+      if (code === "TL(AB)") { buildPairs(setA, setB, allowBB, allowTwin).forEach(x => res.add(x)); buildPairs(setB, setA, allowBB, allowTwin).forEach(x => res.add(x)); }
+      return Array.from(res).sort();
+    }
+
+    function formatPoolBlocks(list, countMap, mode, sep) {
+      const groups = {};
+      list.forEach(x => { const h = countMap[x] || 1; if (!groups[h]) groups[h] = []; groups[h].push(x); });
+      Object.keys(groups).forEach(k => groups[k].sort());
+      const sortedHits = Object.keys(groups).map(Number).sort((a, b) => b - a);
+      const clashHits = sortedHits.filter(h => h >= 2);
+      const hasOneX = Boolean(groups[1] && groups[1].length);
+      const makeBlock = (h) => `=== ${h >= 2 ? `KRES ${h}x` : `#1x`} ===\n${groups[h].join(sep)}`;
+      let blocks = [];
+      if (mode === "clash") blocks = clashHits.map(makeBlock);
+      else if (mode === "unique") blocks = hasOneX ? [makeBlock(1)] : [];
+      else blocks = [...clashHits.map(makeBlock), ...(hasOneX ? [makeBlock(1)] : [])];
+      const clashCount = clashHits.reduce((sum, h) => sum + groups[h].length, 0);
+      const uniqueCount = hasOneX ? groups[1].length : 0;
+      const shownCount = mode === "clash" ? clashCount : mode === "unique" ? uniqueCount : (clashCount + uniqueCount);
+      return { text: blocks.length ? blocks.join("\n\n") : "", groups, clashCount, uniqueCount, shownCount };
+    }
+
+    function renderGroupCopyButtons(container, groupsObj, poolLabel) {
+      const keys = Object.keys(groupsObj).map(Number).sort((a, b) => b - a);
+      if (!keys.length) { container.innerHTML = ""; return; }
+      container.innerHTML = keys.map(h => {
+        const arr = groupsObj[h] || [], isOneX = h === 1;
+        return `<button type="button" class="btn-group-copy ${isOneX ? "one-x" : ""}" data-pool="${poolLabel}" data-hit="${h}">${isOneX ? `Salin #1x (${arr.length})` : `Salin Kres ${h}x (${arr.length})`}</button>`;
+      }).join("");
+    }
+
+    function updateBadge(el, dispLen, rawLen, dropStage, isActive) {
+      el.classList.toggle("empty", rawLen > 0 && dispLen === 0);
+      el.textContent = dropStage ? `0/${rawLen} (habis di ${dropStage})` : isActive ? `${dispLen}/${rawLen} line` : `${dispLen} line`;
+    }
+
+    function renderAllPools() {
+      const sep = getSep(), useAi = enableAiFilter.checked;
+      const fDD = parseDigitsList(ai2DD.value), fDB = parseDigitsList(ai2DB.value);
+      const fAcke = { as: parseDigitsList(offAs.value), kop: parseDigitsList(offKop.value), kep: parseDigitsList(offKepala.value), ekor: parseDigitsList(offEkor.value) };
+      const r2DD = applyAddonPipeline2D(useAi ? raw2DD.filter(x => hasAnyDigit(x, fDD)) : raw2DD, "2DD", fAcke);
+      const r2DB = applyAddonPipeline2D(useAi ? raw2DB.filter(x => hasAnyDigit(x, fDB)) : raw2DB, "2DB", fAcke);
+      const mode = clashViewMode.value;
+      const bDD = formatPoolBlocks(r2DD.list, clashCount2DD, mode, sep);
+      const bDB = formatPoolBlocks(r2DB.list, clashCount2DB, mode, sep);
+      groups2DD = bDD.groups; groups2DB = bDB.groups;
+      filtered2DD = extractPureTokens(bDD.text, 2); filtered2DB = extractPureTokens(bDB.text, 2);
+      out2DD.value = bDD.text; out2DB.value = bDB.text;
+      split2DD.textContent = `Kres ${bDD.clashCount} · #1x ${bDD.uniqueCount}`; split2DB.textContent = `Kres ${bDB.clashCount} · #1x ${bDB.uniqueCount}`;
+      renderGroupCopyButtons(groupCopy2DD, groups2DD, "2DD"); renderGroupCopyButtons(groupCopy2DB, groups2DB, "2DB");
+      const anyAddonActive = (useAi && (fDD.length || fDB.length)) || enableAckeFilter.checked ||
+        (enableSizeFilter.checked && sizeMode.value !== "any") || (enableParityFilter.checked && parityMode.value !== "any") || mode !== "all";
+      updateBadge(count2DD, bDD.shownCount, raw2DD.length, r2DD.lastDropStage, anyAddonActive);
+      updateBadge(count2DB, bDB.shownCount, raw2DB.length, r2DB.lastDropStage, anyAddonActive);
+      updateHud(); saveState();
+    }
+
+    function generate2D(silent = false) {
+      const { setA, setB } = ensureBasisReady();
+      if (!setA.length && !setB.length) { if (!silent) showToast("Isi Result 4D Acuan atau kelompok A/B dulu."); return false; }
+      const pairs = selectedNeonFormulas.length > 0 ? selectedNeonFormulas.map(parseManualMatchup).filter(Boolean) : [{ dd: formula2DD.value, db: formula2DB.value }];
+      const setDD = new Set(), setDB = new Set(); clashCount2DD = {}; clashCount2DB = {};
+      pairs.forEach(p => {
+        poolFromFormula(p.dd, setA, setB, optBB.checked, optTwin.checked).forEach(x => { setDD.add(x); clashCount2DD[x] = (clashCount2DD[x] || 0) + 1; });
+        poolFromFormula(p.db, setA, setB, optBB.checked, optTwin.checked).forEach(x => { setDB.add(x); clashCount2DB[x] = (clashCount2DB[x] || 0) + 1; });
+      });
+      raw2DD = Array.from(setDD).sort(); raw2DB = Array.from(setDB).sort();
+      renderAllPools();
+      if (!silent) showToast(`2DD (${filtered2DD.length}) & 2DB (${filtered2DB.length}) selesai.`);
+      return true;
+    }
+
+    function generate4D(silent = false) {
+      const lines2DD = extractPureTokens(out2DD.value, 2), lines2DB = extractPureTokens(out2DB.value, 2);
+      if (!lines2DD.length || !lines2DB.length) { if (!silent) showToast("Kolom 2DD atau 2DB di layar masih kosong."); return false; }
+      const set4D = new Set();
+      for (let i = 0; i < lines2DD.length; i++) for (let j = 0; j < lines2DB.length; j++) set4D.add(lines2DD[i] + lines2DB[j]);
+      const list4D = Array.from(set4D).sort();
+      out4D.value = list4D.join(getSep()); count4D.classList.remove("empty"); count4D.textContent = `${list4D.length} line`;
+      updateHud(); saveState();
+      if (!silent) showToast(`Rakitan 4D selesai: ${list4D.length} line (bebas filter).`);
+      return true;
+    }
+
+    function generate3D(silent = false) {
+      const lines4D = extractPureTokens(out4D.value, 4);
+      if (!lines4D.length) { if (!silent) showToast("Kolom 4D di layar masih kosong."); return false; }
+      const list3D = Array.from(new Set(lines4D.map(x => x.slice(1)))).sort();
+      out3D.value = list3D.join(getSep()); count3D.classList.remove("empty"); count3D.textContent = `${list3D.length} line`;
+      updateHud(); saveState();
+      if (!silent) showToast(`Generate 3D selesai: ${list3D.length} line (bebas filter).`);
+      return true;
+    }
+
+    function applyManualFormula() {
+      const parsed = parseManualMatchup(manualFormulaInput.value);
+      if (!parsed) { showToast("Format rumus tidak valid. Contoh: TD(B) + TL(AB)"); return; }
+      formula2DD.value = parsed.dd; formula2DB.value = parsed.db;
+      manualFormulaInput.value = `${parsed.dd} + ${parsed.db}`;
+      updateNeonInfo(); saveState(); showToast(`Rumus tunggal disetel ke ${parsed.dd} + ${parsed.db}.`);
+    }
+
+    async function copyText(text, label) {
+      if (!String(text || "").trim()) { showToast(`Belum ada ${label} untuk disalin.`); return; }
+      try { await navigator.clipboard.writeText(text); }
+      catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); document.body.removeChild(t); }
+      showToast(`${label} berhasil disalin!`);
+    }
+
+    function saveState() {
+      try {
+        if (!marketsData[activeMarket]) marketsData[activeMarket] = { vaultText: "", bulkText: "", inputOrder: "oldest-first", windowSize: "0" };
+        marketsData[activeMarket].bulkText = dbBulkInput.value;
+        if (!isEditingVault) marketsData[activeMarket].vaultText = dbVaultView.value;
+        marketsData[activeMarket].inputOrder = inputOrder.value;
+        marketsData[activeMarket].windowSize = windowSize.value;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          activePage, collapsedMap, activeMarket, marketsData,
+          ref4D: ref4D.value, groupA: groupA.value, groupB: groupB.value, manualBOverride,
+          manualFormulaInput: manualFormulaInput.value, selectedNeonFormulas, clashViewMode: clashViewMode.value,
+          formula2DD: formula2DD.value, formula2DB: formula2DB.value, outSep: outSep.value, optBB: optBB.checked, optTwin: optTwin.checked,
+          chkAiIndex: chkAiIndex.checked, chkAiMistik: chkAiMistik.checked, chkAiTaysen: chkAiTaysen.checked, manualAduMode: manualAduMode.value,
+          enableAutoShoot: enableAutoShoot.checked, lastAutoShoot,
+          enableAiFilter: enableAiFilter.checked, ai2DD: ai2DD.value, ai2DT: ai2DT.value, ai2DB: ai2DB.value,
+          enableAckeFilter: enableAckeFilter.checked, offAs: offAs.value, offKop: offKop.value, offKepala: offKepala.value, offEkor: offEkor.value,
+          enableSizeFilter: enableSizeFilter.checked, enableParityFilter: enableParityFilter.checked,
+          sizeMode: sizeMode.value, sizeTarget: sizeTarget.value, parityMode: parityMode.value, parityTarget: parityTarget.value,
+          saved4D: extractPureTokens(out4D.value, 4), saved3D: extractPureTokens(out3D.value, 3)
+        }));
+      } catch {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.activePage) activePage = d.activePage;
+          if (d.collapsedMap && typeof d.collapsedMap === "object") collapsedMap = { autoShootBody: true, ...d.collapsedMap };
+          if (d.marketsData && typeof d.marketsData === "object") marketsData = d.marketsData;
+          if (d.activeMarket && marketsData[d.activeMarket]) activeMarket = d.activeMarket;
+          ref4D.value = d.ref4D || ""; groupA.value = d.groupA || ""; groupB.value = d.groupB || ""; manualBOverride = Boolean(d.manualBOverride);
+          manualFormulaInput.value = d.manualFormulaInput || "";
+          if (Array.isArray(d.selectedNeonFormulas)) selectedNeonFormulas = d.selectedNeonFormulas.filter(f => PRESET_FORMULAS.includes(f));
+          if (d.clashViewMode) clashViewMode.value = d.clashViewMode;
+          if (d.formula2DD) formula2DD.value = d.formula2DD; if (d.formula2DB) formula2DB.value = d.formula2DB;
+          if (d.outSep) outSep.value = d.outSep;
+          if (typeof d.chkAiIndex === "boolean") chkAiIndex.checked = d.chkAiIndex;
+          if (typeof d.chkAiMistik === "boolean") chkAiMistik.checked = d.chkAiMistik;
+          if (typeof d.chkAiTaysen === "boolean") chkAiTaysen.checked = d.chkAiTaysen;
+          if (d.manualAduMode) manualAduMode.value = d.manualAduMode;
+          enableAutoShoot.checked = Boolean(d.enableAutoShoot);
+          if (d.lastAutoShoot) {
+            lastAutoShoot = d.lastAutoShoot;
+            shoot4DDirect.textContent = (lastAutoShoot.d4Direct || []).join("*") || "-";
+            shoot3DDirect.textContent = (lastAutoShoot.d3Direct || []).join("*") || "-";
+            shoot2DDirect.textContent = (lastAutoShoot.d2Direct || []).join("*") || "-";
+            shoot4DTop.textContent = (lastAutoShoot.d4Top || []).join("*") || "-";
+            shoot3DTop.textContent = (lastAutoShoot.d3Top || []).join("*") || "-";
+            shoot2DTop.textContent = (lastAutoShoot.d2Top || []).join("*") || "-";
+          }
+          if (typeof d.optBB === "boolean") optBB.checked = d.optBB; if (typeof d.optTwin === "boolean") optTwin.checked = d.optTwin;
+          enableAiFilter.checked = Boolean(d.enableAiFilter);
+          ai2DD.value = d.ai2DD || ""; ai2DT.value = d.ai2DT || ""; ai2DB.value = d.ai2DB || "";
+          enableAckeFilter.checked = Boolean(d.enableAckeFilter);
+          offAs.value = d.offAs || ""; offKop.value = d.offKop || ""; offKepala.value = d.offKepala || ""; offEkor.value = d.offEkor || "";
+          enableSizeFilter.checked = Boolean(d.enableSizeFilter); enableParityFilter.checked = Boolean(d.enableParityFilter);
+          if (d.sizeMode) sizeMode.value = d.sizeMode; if (d.sizeTarget) sizeTarget.value = d.sizeTarget;
+          if (d.parityMode) parityMode.value = d.parityMode; if (d.parityTarget) parityTarget.value = d.parityTarget;
+          if (Array.isArray(d.saved4D) && d.saved4D.length) { out4D.value = d.saved4D.join(getSep()); count4D.textContent = `${d.saved4D.length} line`; }
+          if (Array.isArray(d.saved3D) && d.saved3D.length) { out3D.value = d.saved3D.join(getSep()); count3D.textContent = `${d.saved3D.length} line`; }
+        }
+      } catch {}
+      renderMarketOptions(); setActivePage(activePage); applyCollapsedMap(); loadMarketIntoUI(activeMarket);
+      if (ref4D.value || parseDigitsList(groupB.value).length) { generateAi3Sets(); generate2D(true); }
+      updateHud();
+    }
+
+    document.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest(".tab-btn"); if (tabBtn && tabBtn.dataset.page) { setActivePage(tabBtn.dataset.page); return; }
+      const toggleBtn = e.target.closest(".toggle-btn");
+      if (toggleBtn && toggleBtn.dataset.target) { collapsedMap[toggleBtn.dataset.target] = !collapsedMap[toggleBtn.dataset.target]; applyCollapsedMap(); saveState(); return; }
+      const presetBtn = e.target.closest(".preset-btn");
+      if (presetBtn && presetBtn.dataset.formula) {
+        const f = presetBtn.dataset.formula;
+        selectedNeonFormulas = selectedNeonFormulas.includes(f) ? selectedNeonFormulas.filter(x => x !== f) : [...selectedNeonFormulas, f];
+        renderRankedPresets(); saveState(); return;
+      }
+      const copyGroupBtn = e.target.closest(".btn-group-copy");
+      if (copyGroupBtn) {
+        const pool = copyGroupBtn.dataset.pool, hit = Number(copyGroupBtn.dataset.hit);
+        const arr = (pool === "2DD" ? groups2DD : groups2DB)[hit] || [];
+        copyText(arr.join(getSep()), hit === 1 ? `${pool} #1x` : `${pool} Kres ${hit}x`);
+      }
+    });
+
+    dbBulkInput.addEventListener("input", () => { refreshDbBadges(); saveState(); });
+    $("btnAppendVault").addEventListener("click", appendBulkToVault);
+    $("btnReplaceVault").addEventListener("click", replaceVaultWithBulk);
+    $("btnClearBulkInput").addEventListener("click", () => {
+      dbBulkInput.value = "";
+      marketsData[activeMarket].bulkText = "";
+      refreshDbBadges(); saveState();
+      showToast(`Kolom Input Masal dikosongkan — Tampungan ${activeMarket} tetap aman.`);
+    });
+
+    btnEditVault.addEventListener("click", () => { setVaultEditMode(true); showToast(`Mode edit Tampungan ${activeMarket} aktif.`); });
+    btnSaveVaultEdit.addEventListener("click", () => {
+      const cleanTokens = extractTokens4D(dbVaultView.value);
+      const nextText = cleanTokens.join(" ");
+      dbVaultView.value = nextText;
+      marketsData[activeMarket].vaultText = nextText;
+      setVaultEditMode(false);
+      saveState(); analyzeDatabase(); updateHud();
+      showToast(`Tampungan ${activeMarket} disimpan (${cleanTokens.length} putaran).`);
+    });
+    btnCancelVaultEdit.addEventListener("click", () => {
+      dbVaultView.value = vaultBackupText;
+      setVaultEditMode(false);
+      showToast("Perubahan Tampungan dibatalkan.");
+    });
+    $("btnResetVault").addEventListener("click", () => {
+      setVaultEditMode(false);
+      dbVaultView.value = "";
+      marketsData[activeMarket].vaultText = "";
+      refreshDbBadges(); saveState(); analyzeDatabase(); updateHud();
+      showToast(`Tampungan ${activeMarket} di-reset.`);
+    });
+
+    $("btnGenAi3").addEventListener("click", generateAi3Sets);
+    $("btnRunManualAduAi").addEventListener("click", runManualAduAi);
+    $("btnAutoRateAi").addEventListener("click", () => {
+      if (!aiValIndex.value) generateAi3Sets();
+      if (!strongPairsList.length) { showToast("Belum ada digit ≥2x untuk rating AI Kuat."); return; }
+      aduAiPreview.value = strongPairsList.join(getSep()); saveState(); showToast("Auto-Adu Rating AI Kuat diperbarui.");
+    });
+    $("btnUseStrong1").addEventListener("click", () => useStrongTo2DB(1));
+    $("btnUseStrong2").addEventListener("click", () => useStrongTo2DB(2));
+    $("btnAduStrong").addEventListener("click", () => aduDigitPool(strongDigitsRanked.join(""), "AI Kuat"));
+    $("btnAduAiOff").addEventListener("click", () => aduDigitPool(offDigitsList.join(""), "AI OFF"));
+    $("btnCopyAduAi").addEventListener("click", () => copyText(aduAiPreview.value, "Hasil Adu AI"));
+    $("btnResetAutoAi").addEventListener("click", () => { clearAutoAiOutputs(); saveState(); showToast("Hasil Auto-AI dihapus."); });
+    $("btnRunAutoShoot").addEventListener("click", runAutoShoot);
+    $("btnClearAutoShoot").addEventListener("click", () => { clearAutoShootOutputs(); saveState(); showToast("Output Auto-Shoot dihapus."); });
+    $("btnCopyDirectShoot").addEventListener("click", () => copyText((lastAutoShoot.d4Direct || []).join(getSep()), "Direct Shoot 4D"));
+    $("btnCopyTopShoot").addEventListener("click", () => copyText((lastAutoShoot.d4Top || []).join(getSep()), "Top Auto-Shoot 4D"));
+    enableAutoShoot.addEventListener("change", () => { collapsedMap.autoShootBody = !enableAutoShoot.checked; applyCollapsedMap(); updateHud(); saveState(); });
+
+    $("btnClearNeon").addEventListener("click", () => { selectedNeonFormulas = []; renderRankedPresets(); saveState(); showToast("Pilihan neon dibersihkan."); });
+    $("btnClearManualInput").addEventListener("click", () => { manualFormulaInput.value = ""; saveState(); showToast("Input rumus tunggal dihapus."); });
+    $("btnFillAddonDraft").addEventListener("click", () => {
+      offAs.value = latestAddonDraft.offAs.join(""); offKop.value = latestAddonDraft.offKop.join("");
+      offKepala.value = latestAddonDraft.offKepala.join(""); offEkor.value = latestAddonDraft.offEkor.join("");
+      sizeMode.value = latestAddonDraft.sizeMode; parityMode.value = latestAddonDraft.parityMode;
+      renderAllPools(); showToast("Draft pelengkap disalin ke Halaman 3.");
+    });
+
+    marketSelect.addEventListener("change", () => { activeMarket = marketSelect.value; loadMarketIntoUI(activeMarket); saveState(); showToast(`Pasaran aktif: ${activeMarket}`); });
+    $("btnAddMarket").addEventListener("click", () => {
+      const name = normalizeMarketName(prompt("Masukkan nama pasaran baru (contoh: TAIWAN, CAMBODIA):"));
+      if (!name) return;
+      if (!marketsData[name]) marketsData[name] = { vaultText: "", bulkText: "", inputOrder: "oldest-first", windowSize: "0" };
+      activeMarket = name; renderMarketOptions(); loadMarketIntoUI(activeMarket); saveState(); showToast(`Pasaran aktif: ${name}`);
+    });
+    $("btnEditMarket").addEventListener("click", () => {
+      const nextName = normalizeMarketName(prompt(`Ubah nama pasaran "${activeMarket}" menjadi:`, activeMarket));
+      if (!nextName || nextName === activeMarket || marketsData[nextName]) return;
+      marketsData[nextName] = { vaultText: dbVaultView.value, bulkText: dbBulkInput.value, inputOrder: inputOrder.value, windowSize: windowSize.value };
+      delete marketsData[activeMarket]; activeMarket = nextName;
+      renderMarketOptions(); loadMarketIntoUI(activeMarket); saveState(); showToast(`Pasaran diubah menjadi ${nextName}.`);
+    });
+
+    ref4D.addEventListener("input", () => onRef4DChanged(true));
+    groupB.addEventListener("input", () => { manualBOverride = true; saveState(); });
+    $("btnClearRef4D").addEventListener("click", () => { ref4D.value = ""; onRef4DChanged(true); });
+    $("btnClearGroupB").addEventListener("click", () => { groupB.value = ""; manualBOverride = true; saveState(); showToast("Kelompok B dihapus."); });
+
+    $("btnSyncLast").addEventListener("click", () => {
+      const s = parseVaultDatabase(); if (!s.length) { showToast(`Tampungan ${activeMarket} masih kosong.`); return; }
+      ref4D.value = s[s.length - 1]; onRef4DChanged(false); showToast(`Acuan disinkronkan ke ${ref4D.value} & tampungan di-reset.`);
+    });
+    $("btnCopyRef").addEventListener("click", () => copyText(`[${activeMarket}] Utama: ${refMainBadge.textContent} | Alternatif: ${refAltBadge.textContent} | 3 Dewa: ${refSetBadge.textContent}`, "Teks referensi"));
+    $("btnApplyManual").addEventListener("click", applyManualFormula);
+    $("btnSample").addEventListener("click", () => {
+      const sample = "0672 4960 7798 0180 6850 3294 5518 7445";
+      dbBulkInput.value = sample;
+      marketsData[activeMarket].bulkText = sample;
+      marketsData[activeMarket].vaultText = sample;
+      dbVaultView.value = sample;
+      inputOrder.value = "oldest-first";
+      setVaultEditMode(false); refreshDbBadges(); saveState(); analyzeDatabase(); updateHud();
+      showToast(`Contoh 8 putaran dimuat ke Tampungan ${activeMarket}.`);
+    });
+    $("btnAnalyze").addEventListener("click", () => { saveState(); analyzeDatabase(); updateHud(); showToast(`Analisa Tampungan ${activeMarket} diperbarui.`); });
+    $("btnGen2D").addEventListener("click", () => generate2D(false));
+    $("btnGen4D").addEventListener("click", () => generate4D(false));
+    $("btnGen3D").addEventListener("click", () => generate3D(false));
+    $("copy2DD").addEventListener("click", () => copyText(extractPureTokens(out2DD.value, 2).join(getSep()), "2DD murni"));
+    $("copy2DB").addEventListener("click", () => copyText(extractPureTokens(out2DB.value, 2).join(getSep()), "2DB murni"));
+    $("copy4D").addEventListener("click", () => copyText(extractPureTokens(out4D.value, 4).join(getSep()), "4D"));
+    $("copy3D").addEventListener("click", () => copyText(extractPureTokens(out3D.value, 3).join(getSep()), "3D"));
+
+    $("btnResetAcuan").addEventListener("click", () => { ref4D.value = ""; onRef4DChanged(true); });
+    $("btnResetManual").addEventListener("click", () => { manualFormulaInput.value = ""; selectedNeonFormulas = []; renderRankedPresets(); saveState(); showToast("Rumus & neon direset."); });
+    $("btnResetAI").addEventListener("click", () => { ai2DD.value = ai2DT.value = ai2DB.value = ""; enableAiFilter.checked = false; renderAllPools(); showToast("Filter AI dikosongkan."); });
+    $("btnResetACKE").addEventListener("click", () => { offAs.value = offKop.value = offKepala.value = offEkor.value = ""; enableAckeFilter.checked = false; renderAllPools(); showToast("ACKE dikosongkan."); });
+    $("btnResetParitySize").addEventListener("click", () => { sizeMode.value = parityMode.value = "any"; sizeTarget.value = parityTarget.value = "2db"; enableSizeFilter.checked = enableParityFilter.checked = false; renderAllPools(); showToast("Pola dikosongkan."); });
+    $("btnResetAllFilters").addEventListener("click", () => {
+      ai2DD.value = ai2DT.value = ai2DB.value = offAs.value = offKop.value = offKepala.value = offEkor.value = "";
+      enableAiFilter.checked = enableAckeFilter.checked = enableSizeFilter.checked = enableParityFilter.checked = false;
+      sizeMode.value = parityMode.value = "any"; sizeTarget.value = parityTarget.value = "2db";
+      renderAllPools(); showToast("Semua Filter 2D direset.");
+    });
+    $("reset2DD").addEventListener("click", () => { raw2DD = []; clashCount2DD = {}; groups2DD = {}; renderAllPools(); showToast("Panel 2DD dikosongkan."); });
+    $("reset2DB").addEventListener("click", () => { raw2DB = []; clashCount2DB = {}; groups2DB = {}; renderAllPools(); showToast("Panel 2DB dikosongkan."); });
+    $("reset4D").addEventListener("click", () => { out4D.value = ""; count4D.classList.remove("empty"); count4D.textContent = "0 line"; updateHud(); saveState(); showToast("Panel 4D dikosongkan."); });
+    $("reset3D").addEventListener("click", () => { out3D.value = ""; count3D.classList.remove("empty"); count3D.textContent = "0 line"; updateHud(); saveState(); showToast("Panel 3D dikosongkan."); });
+
+    $("btnReset").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      activePage = "page-db"; collapsedMap = { autoShootBody: true }; activeMarket = "SID"; selectedNeonFormulas = [];
+      marketsData = { SID: { vaultText: "", bulkText: "", inputOrder: "oldest-first", windowSize: "0" }, HK: { vaultText: "", bulkText: "", inputOrder: "oldest-first", windowSize: "0" }, SGP: { vaultText: "", bulkText: "", inputOrder: "oldest-first", windowSize: "0" } };
+      renderMarketOptions(); setActivePage(activePage); applyCollapsedMap(); loadMarketIntoUI(activeMarket);
+      ref4D.value = groupA.value = groupB.value = manualFormulaInput.value = ai2DD.value = ai2DT.value = ai2DB.value = offAs.value = offKop.value = offKepala.value = offEkor.value = "";
+      clearAutoAiOutputs(); clearAutoShootOutputs(); clearAllPoolsAndRakitan();
+      manualBOverride = enableAiFilter.checked = enableAckeFilter.checked = enableSizeFilter.checked = enableParityFilter.checked = enableAutoShoot.checked = false;
+      chkAiIndex.checked = chkAiMistik.checked = true; chkAiTaysen.checked = false; manualAduMode.value = "cross";
+      clashViewMode.value = "all"; sizeMode.value = parityMode.value = "any"; sizeTarget.value = parityTarget.value = "2db";
+      updateHud(); showToast("Semua data Nexus One TD/TL V5.5 Final direset.");
+    });
+
+    [inputOrder, windowSize].forEach(el => el.addEventListener("change", () => { saveState(); analyzeDatabase(); updateHud(); }));
+    [formula2DD, formula2DB, optBB, optTwin, chkAiIndex, chkAiMistik, chkAiTaysen, manualAduMode].forEach(el => el.addEventListener("change", () => { updateNeonInfo(); saveState(); }));
+    [outSep, enableAiFilter, enableAckeFilter, enableSizeFilter, enableParityFilter, sizeMode, sizeTarget, parityMode, parityTarget, clashViewMode]
+      .forEach(el => el.addEventListener("change", renderAllPools));
+    [ai2DD, ai2DT, ai2DB, offAs, offKop, offKepala, offEkor].forEach(el => el.addEventListener("input", renderAllPools));
+
+    loadState();
+  </script>
+</body>
+</html>
